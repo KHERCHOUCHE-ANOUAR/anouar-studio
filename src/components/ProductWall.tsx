@@ -1,35 +1,12 @@
 import Image from "next/image";
 import { PRODUCTS, type Product } from "@/data/products";
 
-const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-
-function Screen({ p, priority }: { p: Product; priority?: boolean }) {
+/** The product's own first screen, sitting on its panel colour and cropped by the bottom edge. */
+function Screen({ p, sizes }: { p: Product; sizes: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_20px_50px_-30px_rgb(0_0_0/0.5)]">
-      <div className="flex items-center gap-2 border-b border-ink/10 bg-paper px-4 py-2.5" aria-hidden>
-        <span className="size-2.5 rounded-full bg-ink/15" />
-        <span className="size-2.5 rounded-full bg-ink/15" />
-        <span className="size-2.5 rounded-full bg-ink/15" />
-        <span className="ml-3 truncate rounded-full bg-ink/5 px-3 py-0.5 font-mono text-[11px] text-muted">{p.demoUrl ? host(p.demoUrl) : p.repoPrivate ? `${p.slug} · private repository` : host(p.repoUrl)}</span>
-      </div>
-      <div className="relative aspect-[16/10] overflow-hidden">
-        {p.screenshot ? (
-          <Image
-            src={p.screenshot}
-            alt={`${p.name} — screenshot of the live product`}
-            fill
-            priority={priority}
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className="shot object-cover object-top"
-          />
-        ) : (
-          <div className="shot absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center" style={{ background: `radial-gradient(120% 90% at 20% 0%, ${p.accent}22, transparent 60%), radial-gradient(90% 80% at 100% 100%, ${p.accent}33, transparent 55%), #fffcf6` }}>
-            <span className="display text-6xl sm:text-7xl" style={{ color: p.accent }} aria-hidden>
-              {p.name.split(" ")[0].toLowerCase()}.
-            </span>
-            <span className="rounded-full border border-ink/10 bg-white/80 px-3 py-1 text-xs text-muted">Live screens landing soon — the code is already public</span>
-          </div>
-        )}
+    <div className={`overflow-hidden px-6 pt-6 sm:px-9 sm:pt-9 ${p.pastel}`}>
+      <div className="relative aspect-[16/9.4] overflow-hidden rounded-t-2xl bg-white shadow-[0_20px_50px_-20px_rgb(0_0_0/0.45)]">
+        {p.screenshot && <Image src={p.screenshot} alt={`${p.name}, first screen of the product`} fill sizes={sizes} className="shot object-cover object-top" />}
       </div>
     </div>
   );
@@ -45,7 +22,7 @@ function Links({ p }: { p: Product }) {
       )}
       {p.repoPrivate ? (
         <span className="rounded-full border border-ink/15 px-4 py-2 font-normal text-muted">
-          <span aria-hidden>🔒</span> Private code · walkthrough on request
+          Private code, walkthrough on request
         </span>
       ) : (
         <a href={p.repoUrl} className="rounded-full border border-ink/20 px-4 py-2 hover:bg-ink/5" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
@@ -68,9 +45,12 @@ function Meta({ p, big }: { p: Product; big?: boolean }) {
         <span className="ml-3 align-middle font-sans text-sm font-normal tracking-normal text-muted">“{p.meaning}”</span>
       </h3>
       <p className={`mt-3 text-ink/75 ${big ? "max-w-xl text-lg" : "text-[15px]"}`}>{p.oneLiner}</p>
-      <ul className="mt-4 flex flex-wrap gap-1.5 text-xs" aria-label={`${p.name} highlights`}>
+      <ul className="mt-5 space-y-2 text-[15px]" aria-label={`${p.name} highlights`}>
         {p.highlights.map((h) => (
-          <li key={h} className={`rounded-full px-2.5 py-1 ${p.pastel}`}>{h}</li>
+          <li key={h} className="flex gap-2.5">
+            <svg viewBox="0 0 16 16" className="mt-1 size-4 shrink-0" fill="none" stroke={p.accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 8.5l3.2 3.2L13 5" /></svg>
+            {h}
+          </li>
         ))}
       </ul>
     </>
@@ -122,26 +102,24 @@ export function ProductWall() {
             </h2>
           </div>
           <p className="text-lg text-cream/70 lg:col-span-4">
-            Each product is a real, open-source system you can click through and read: an agent with an explicit state machine, an eval suite, tests, Docker and IaC — the same standards I bring to client work.
+            Each product is a working system: an agent with an explicit state machine, an eval suite, tests, Docker and infrastructure as code. The same standards I bring to client work.
           </p>
         </div>
 
         <div className="mt-16 grid gap-5 lg:grid-cols-6">
           {lead && (
-            <article className="reveal lift grid gap-8 rounded-[2rem] bg-paper p-6 text-ink sm:p-8 lg:col-span-6 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <Screen p={lead} priority />
-              </div>
-              <div className="lg:col-span-5">
+            <article className="reveal lift grid overflow-hidden rounded-[2rem] bg-paper text-ink lg:col-span-6 lg:grid-cols-12">
+              <div className={`flex flex-col justify-end lg:col-span-7 ${lead.pastel}`}><Screen p={lead} sizes="(min-width: 1024px) 55vw, 100vw" /></div>
+              <div className="p-6 sm:p-9 lg:col-span-5 lg:self-center">
                 <Meta p={lead} big />
                 <Links p={lead} />
               </div>
             </article>
           )}
           {rest.map((p) => (
-            <article key={p.slug} className="reveal lift flex flex-col rounded-[2rem] bg-paper p-6 text-ink sm:p-7 lg:col-span-3 xl:col-span-3">
-              <Screen p={p} />
-              <div className="mt-7 flex flex-1 flex-col">
+            <article key={p.slug} className="reveal lift flex flex-col overflow-hidden rounded-[2rem] bg-paper text-ink lg:col-span-3">
+              <Screen p={p} sizes="(min-width: 1024px) 45vw, 100vw" />
+              <div className="flex flex-1 flex-col p-6 sm:p-9">
                 <Meta p={p} />
                 <div className="mt-auto">
                   <Links p={p} />

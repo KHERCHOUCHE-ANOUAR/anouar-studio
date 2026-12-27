@@ -17,8 +17,9 @@ export interface Product {
   /** Private repos are shown without a link: visitors would get a 404. */
   repoPrivate: boolean;
   screenshot: string | null;
-  /** Accent colour used for the card wash and the dot. */
+  /** The product’s own accent colour. */
   accent: string;
+  /** Panel behind the screenshot. */
   pastel: string;
 }
 
@@ -47,9 +48,9 @@ export const PRODUCTS: Product[] = [
     demoUrl: null,
     repoUrl: `${GH}/waraq`,
     repoPrivate: true,
-    screenshot: "/products/waraq/03-validation-caught.png",
-    accent: "#9a3412",
-    pastel: "bg-blush",
+    screenshot: "/products/waraq/01-hero.png",
+    accent: "#1d3b8f",
+    pastel: "bg-sky",
   },
   {
     slug: "maarifa",
@@ -61,8 +62,8 @@ export const PRODUCTS: Product[] = [
     demoUrl: null,
     repoUrl: `${GH}/maarifa`,
     repoPrivate: true,
-    screenshot: "/products/maarifa/02-live-demo.png",
-    accent: "#3730a3",
+    screenshot: "/products/maarifa/01-hero.png",
+    accent: "#3b1d6e",
     pastel: "bg-lilac",
   },
   {
@@ -75,9 +76,9 @@ export const PRODUCTS: Product[] = [
     demoUrl: null,
     repoUrl: `${GH}/tasdiq`,
     repoPrivate: true,
-    screenshot: "/products/tasdiq/02-darija-confirmation.png",
-    accent: "#0e7490",
-    pastel: "bg-sky",
+    screenshot: "/products/tasdiq/01-hero.png",
+    accent: "#0b5d3b",
+    pastel: "bg-lime",
   },
   {
     slug: "raya",
@@ -89,8 +90,8 @@ export const PRODUCTS: Product[] = [
     demoUrl: null,
     repoUrl: `${GH}/raya`,
     repoPrivate: true,
-    screenshot: "/products/raya/03-gallery.png",
-    accent: "#be185d",
+    screenshot: "/products/raya/01-hero.png",
+    accent: "#e4572e",
     pastel: "bg-blush",
   },
   {
