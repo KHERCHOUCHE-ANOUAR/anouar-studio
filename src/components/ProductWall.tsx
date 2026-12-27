@@ -10,7 +10,7 @@ function Screen({ p, priority }: { p: Product; priority?: boolean }) {
         <span className="size-2.5 rounded-full bg-ink/15" />
         <span className="size-2.5 rounded-full bg-ink/15" />
         <span className="size-2.5 rounded-full bg-ink/15" />
-        <span className="ml-3 truncate rounded-full bg-ink/5 px-3 py-0.5 font-mono text-[11px] text-muted">{p.demoUrl ? host(p.demoUrl) : host(p.repoUrl)}</span>
+        <span className="ml-3 truncate rounded-full bg-ink/5 px-3 py-0.5 font-mono text-[11px] text-muted">{p.demoUrl ? host(p.demoUrl) : p.repoPrivate ? `${p.slug} · private repository` : host(p.repoUrl)}</span>
       </div>
       <div className="relative aspect-[16/10] overflow-hidden">
         {p.screenshot ? (
@@ -43,9 +43,15 @@ function Links({ p }: { p: Product }) {
           Live demo <span aria-hidden>↗</span>
         </a>
       )}
-      <a href={p.repoUrl} className="rounded-full border border-ink/20 px-4 py-2 hover:bg-ink/5" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
-        GitHub <span aria-hidden>↗</span>
-      </a>
+      {p.repoPrivate ? (
+        <span className="rounded-full border border-ink/15 px-4 py-2 font-normal text-muted">
+          <span aria-hidden>🔒</span> Private code · walkthrough on request
+        </span>
+      ) : (
+        <a href={p.repoUrl} className="rounded-full border border-ink/20 px-4 py-2 hover:bg-ink/5" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
+          GitHub <span aria-hidden>↗</span>
+        </a>
+      )}
     </div>
   );
 }

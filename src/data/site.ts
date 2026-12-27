@@ -12,6 +12,6 @@ export const SITE = {
     linkedin: "https://www.linkedin.com/in/anouar-kherchouche-ph-d-6a34bb127/",
     /** TODO: replace with the real Upwork profile URL. */
     upwork: "https://www.upwork.com/freelancers/~REPLACE_WITH_PROFILE_ID",
-    repo: "https://github.com/KHERCHOUCHE-ANOUAR/studio",
+    repo: "https://github.com/KHERCHOUCHE-ANOUAR/anouar-studio",
   },
 } as const;
