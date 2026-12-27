@@ -47,7 +47,7 @@ jobs:
           mkdir -p /tmp/pw && cp scripts/screenshots.mjs /tmp/pw/
           cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 && npx playwright install --with-deps chromium
       - run: mkdir -p artifacts && node /tmp/pw/screenshots.mjs "$GITHUB_WORKSPACE/artifacts"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: screenshots, path: artifacts }
 
   docker:
