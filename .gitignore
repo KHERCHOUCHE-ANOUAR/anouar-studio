@@ -1,0 +1,20 @@
+# node
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+pnpm-debug.log*
+# playwright
+test-results/
+playwright-report/
+# vercel
+.vercel
+# secrets & local
+.env
+.env.*
+!.env.example
+.DS_Store

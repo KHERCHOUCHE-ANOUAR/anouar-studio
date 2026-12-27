@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test --run
+      - run: pnpm build
+
+  screenshots:
+    name: e2e · Playwright screenshots
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Start the site on :3105 (mock provider, no keys)
+        run: |
+          pnpm start &
+          npx --yes wait-on@8 -t 60000 http://localhost:3105
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: mkdir -p artifacts && node scripts/screenshots.mjs artifacts
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: artifacts }
+
+  docker:
+    name: docker · standalone image
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: { context: ., push: false, tags: "studio:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
