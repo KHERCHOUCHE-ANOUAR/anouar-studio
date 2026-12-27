@@ -1,10 +1,10 @@
 # AGENTS.md — working agreement for AI coding agents (Claude Code, Copilot, Codex…)
 
-This repo is the **studio site** of Anouar Kherchouche: hero, product wall, an interactive
-"Scope my project" agent, services, track record, credentials, process, FAQ and contact.
+This repo is the **studio site** of Anouar Kherchouche: hero, range, five products, client work,
+process, a scoping tool, FAQ and contact, tied together by one interactive cord (see README, "The cord").
 A single Next.js 16 app (App Router, Tailwind v4, Cache Components) at the repo root.
 
-## Golden rule (scoping agent)
+## Golden rule (scoping tool)
 The LLM **reads** (free text → typed spec of catalogue ids) and **phrases** (summary). Deterministic
 TypeScript **decides**: architecture pattern, components, risks, phases, weeks and price.
 Model output is sanitised against the catalogue; a phrasing that contains a number absent from the
@@ -12,11 +12,12 @@ facts is rejected and replaced by the template.
 
 ## Layout
 - `src/app/` — `page.tsx` (sections), `layout.tsx` (metadata, fonts, JSON-LD), `api/scope/route.ts`
-  (POST, input cap, in-memory rate limit), `opengraph-image.tsx` (next/og), `sitemap.ts`, `robots.ts`.
+  (POST, input cap, in-memory rate limit), `opengraph-image.jpg` (redrawn by `OG=1 pnpm screenshots`), `sitemap.ts`, `robots.ts`.
 - `src/lib/scope/` — `catalogue.ts` (fixed vocabulary), `spec.ts` (sanitise + derivation rules),
   `plan.ts` (decisions + estimate), `mock.ts` (offline extractor), `llm.ts` (Anthropic / OpenAI-compatible
   via fetch), `phrase.ts` (template + number guard), `pipeline.ts`, `markdown.ts`, `rate-limit.ts`.
-- `src/data/` — **edit content here**: `products.ts` (wall + demo URLs), `pricing.ts` (pricing table),
+- `src/lib/cord/` — `curves.ts` (the drawings), `engine.ts` (WebGL2 and springs); `src/components/CordStage.tsx` drives it.
+- `src/data/` — **edit content here**: `products.ts` (stories, features, demo URLs), `scenes.ts` (drawing and colours per scene), `pricing.ts` (pricing table),
   `site.ts` (phone, email, links), `content.ts` (services, track record, FAQ…).
 - `tests/` — vitest unit tests + `fixtures/scope-evals.ts` (eval-style needs → capabilities/pattern).
 - `scripts/screenshots.mjs` — Playwright, drives the real site into `docs/screenshots/`.
@@ -32,8 +33,11 @@ facts is rejected and replaced by the template.
   personal details, no work email, no marketplace links, no academic titles.
 - Provider via `STUDIO_LLM_PROVIDER` = `mock` (default) | `anthropic` | `openai`. The site, tests and
   CI must work with zero keys. Keys are server-only — never `NEXT_PUBLIC_*`.
-- Design tokens are shared with the products (`src/app/globals.css`): cream / ink / pastels,
-  Bricolage Grotesque 800 via `.display`, Inter body. All motion must respect `prefers-reduced-motion`.
+- Design: no boxes, cards, pills or grids of tiles. Separate with space, colour, scale and the cord. One font
+  (Host Grotesk), few sizes, two tones. Layers: colour (0) < cord (1) < words (2). A chapter must never create a
+  stacking context. All motion must respect `prefers-reduced-motion`; the still drawings cover that and missing WebGL.
+- Positioning: AI and machine-learning engineer with a wide range. "Agent" is one skill among others, never the
+  headline, title or role.
 - Accessibility: one `h1`, semantic sections with `aria-labelledby`, visible focus, alt text.
 - Commit style: Conventional Commits.
 

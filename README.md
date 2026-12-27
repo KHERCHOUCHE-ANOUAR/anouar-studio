@@ -2,13 +2,13 @@
 
 # anouar.studio
 
-**AI agents that finish the job.**
+**Bring me the knot.**
 
-The studio site of Anouar Kherchouche (AI engineer & architect): a wall of open-source agentic
-products, and a **"Scope my project" agent** that turns a few lines of text into an architecture,
-a phased plan, risks and an indicative estimate.
+The site of Anouar Kherchouche, AI and machine-learning engineer. One braided cord runs through the
+whole page: it starts as a knot you can pull, draws each product as you scroll, loops around real
+close-ups of it in use, comes undone step by step, and ends as a telephone.
 
-Next.js 16 · Tailwind v4 · TypeScript · Vitest · Playwright · deploys on Vercel free tier with zero config
+Next.js 16 · raw WebGL2, no 3D library · Tailwind v4 · TypeScript · Vitest · Playwright · Vercel
 
 [![ci](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml/badge.svg)](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml)
 ![tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
@@ -17,18 +17,32 @@ Next.js 16 · Tailwind v4 · TypeScript · Vitest · Playwright · deploys on Ve
 
 </div>
 
-![Hero](docs/screenshots/01-hero.png)
+![First screen: a tangled white cord on blue](docs/screenshots/01-hero.jpg)
 
-| Product wall | Scoping agent with a filled proposal |
+| The cord draws a product | then frames it in use |
 | --- | --- |
-| ![Products](docs/screenshots/02-products-wall.png) | ![Scope agent](docs/screenshots/03-scope-agent.png) |
-| **Track record by sector** | **Mobile** |
-| ![Track record](docs/screenshots/05-track-record.png) | <img src="docs/screenshots/07-mobile.png" width="260" alt="Mobile"> |
+| ![Waraq](docs/screenshots/02-story.jpg) | ![Maarifa in use](docs/screenshots/03-in-use.jpg) |
+| **How we work** | **Contact** |
+| ![Process](docs/screenshots/05-process.jpg) | ![Contact](docs/screenshots/06-contact.jpg) |
 
-The full proposal card: [`docs/screenshots/04-proposal-card.png`](docs/screenshots/04-proposal-card.png) ·
-OpenGraph image (rendered by `next/og`): [`docs/screenshots/08-og-image.png`](docs/screenshots/08-og-image.png)
+More: [client work](docs/screenshots/04-client-work.jpg), [scoping tool](docs/screenshots/07-scope.jpg),
+[a finished plan](docs/screenshots/08-plan.jpg), [phone](docs/screenshots/09-mobile.jpg).
 
-## The scoping agent: the model reads, the code decides
+## The cord
+
+- `src/lib/cord/curves.ts`: every drawing is one stroke through hand-placed points (a Catmull-Rom
+  curve, resampled at equal distances). `flat` variants are drawn for phones, not scaled down.
+- `src/lib/cord/engine.ts`: about 300 lines of WebGL2. A ribbon shaded as a cylinder, a procedural
+  braid, a shadow map for soft shadows on the cord and on the page, and springs so it can be pulled.
+- `src/components/CordStage.tsx`: one canvas between the page colours and the words. It ties the cord
+  from the drawing of the scene that leaves into the one that arrives, lowers its resolution on slow
+  graphics, and stops when the cord is out of sight or the tab is hidden.
+- `src/data/scenes.ts`: the drawing and the colours of each scene, in page order.
+- **Without WebGL, before it starts, or with reduced motion**, still drawings of the same curves show
+  instead (`public/cord/*.svg`). After changing a curve or a colour, redraw them:
+  `node --experimental-strip-types scripts/cord-stills.mts`.
+
+## The scoping tool: the model reads, the code decides
 
 ```
 need + optional chips (industry, data sources, languages, timeline, budget)
@@ -50,17 +64,18 @@ need + optional chips (industry, data sources, languages, timeline, budget)
   Default `mock` — the live site, tests and CI need zero keys. A provider without a key degrades to mock.
 - **Guardrails**: input cap, in-memory rate limit (8 / 10 min / instance), body-size limit, catalogue
   sanitising, number guard on phrasing, `Cache-Control: no-store`, nothing persisted.
-- **Output**: a proposal card with *Copy proposal*, *Download as Markdown* and *Email it to me* (prefilled mail), plus
-  an "under the hood" trace showing which step was model, mock or code.
+- **Output**: a first plan set as a letter, with *Email it to me* (prefilled mail), *Copy* and *Download*, and
+  a note on which step was model, keyword reader or code.
 
 ## Edit the content
 
 | What | Where |
 | --- | --- |
-| Products, demo URLs, screenshots | `src/data/products.ts` + `public/products/<slug>/` |
+| Products, demo URLs, close-ups | `src/data/products.ts` + `public/in-use/` |
+| Drawings and colours per scene | `src/data/scenes.ts`, then redraw the stills |
 | Pricing table | `src/data/pricing.ts` |
 | Phone, email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
-| Services, track record, certifications, process, FAQ | `src/data/content.ts` |
+| Range, client work, certifications, process, FAQ | `src/data/content.ts` |
 
 Track record uses **sector descriptors only** — no client or employer names, by design.
 
@@ -76,7 +91,7 @@ Screenshots (site running on :3105):
 
 ```bash
 npm i --no-save playwright@1 && npx playwright install chromium
-pnpm screenshots              # → docs/screenshots/*.png
+pnpm screenshots              # → docs/screenshots/*.jpg (OG=1 also redraws the link preview)
 ```
 
 Use a real model locally: copy `.env.example` to `.env.local` and set `STUDIO_LLM_PROVIDER=anthropic`

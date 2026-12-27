@@ -1,133 +1,177 @@
 @import "tailwindcss";
 
-/* Studio design tokens — shared with every product (see mawid/apps/web/src/app/globals.css). */
 @theme {
-  --color-cream: #f3f4f6;
-  --color-paper: #ffffff;
-  --color-ink: #14151c;
-  --color-muted: #555966;
-  --color-line: #e0e2e8;
-  --color-forest: #1c2a4a;
-  --color-mint: #bfe6dc;
-  --color-lime: #ffd4a3;
-  --color-lilac: #d6cff7;
-  --color-blush: #fbd0d8;
-  --color-sky: #c6dcfa;
-  --color-mist: #f6d9c6;
-  --font-sans: var(--font-instrument);
-  --font-display: var(--font-newsreader);
+  --font-sans: var(--font-host);
+  --breakpoint-desk: 900px;
 }
+
+/* Used as `z-2`, `z-1`: colour (0) < cord (1) < words (2). Chapters must not create stacking contexts. */
 
 html {
+  overflow-x: clip;
+  background: #1f35d6;
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
 }
+html[data-near] { cursor: grab; }
+html[data-held], html[data-held] * { cursor: grabbing; user-select: none; }
 
 body {
-  background: var(--color-cream);
-  color: var(--color-ink);
+  overflow-x: clip;
+  background: #eceef1;
+  color: #101114;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  letter-spacing: -0.008em;
+}
+::selection { background: #ff5a1f; color: #101114; }
+
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
 }
 
-::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
+/* ---------- type: few sizes, two tones ---------- */
+.poster {
+  font-size: clamp(3.4rem, 8.2vw, 9rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
 }
-
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 0.96;
+.title {
+  font-size: clamp(2.35rem, 4.3vw, 4.75rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
+.verb {
+  font-size: clamp(1.75rem, 2.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.case {
+  font-size: clamp(1.45rem, 2.5vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: pretty;
+}
+.detail {
+  font-size: clamp(1.3rem, 1.75vw, 1.8rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.soft { color: color-mix(in oklab, currentColor var(--soft, 72%), transparent); }
+[data-scene="mawid"], [data-scene="tasdiq"] { --soft: 82%; }
+[data-scene="raya"], [data-scene="top"] { --soft: 92%; }
+.arrow { color: #d63a0c; }
 
-/* Editorial label: small caps-ish mono eyebrow. */
-.eyebrow {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+/* ---------- links are drawn with the cord ---------- */
+.thread {
+  background: linear-gradient(currentColor 0 0) 0 100% / 100% 0.09em no-repeat;
+  padding-block: 0.3em 0.12em;
+  cursor: pointer;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.thread:hover { background-size: 100% 0.22em; }
+.reach { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.4rem; }
+.reach-link {
+  font-size: clamp(2.5rem, 7.4vw, 8.4rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  text-decoration: underline transparent 0.05em;
+  text-underline-offset: 0.12em;
+  transition: text-decoration-color 0.4s;
+}
+.reach-mail { font-size: clamp(1.9rem, 4.6vw, 5.2rem); }
+.reach-link:hover { text-decoration-color: var(--thread); }
+.copy-link { cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; padding-block: 0.5em; }
+
+/* ---------- layout ---------- */
+.wrap { margin-inline: auto; width: min(100% - 2.5rem, 100rem); }
+@media (min-width: 900px) { .wrap { width: min(100% - 7vw, 100rem); } }
+.copy { position: relative; z-index: 2; max-width: 33rem; }
+
+/* The cord draws inside these. `--tw/--th` (wide) and `--fw/--fh` (phone) are the drawing's own size. */
+.drawing { --w: var(--fw); --h: var(--fh); container-type: size; position: relative; touch-action: pan-y pinch-zoom; }
+/* Tails may leave through the sides, but not into the next chapter. */
+.stills { position: absolute; inset: -8svh -100vw; overflow: clip; pointer-events: none; }
+.still {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(24 * min(100cqw / var(--w), 100cqh / var(--h)));
+  height: auto; max-width: none; aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+[data-cord-on] .stills { visibility: hidden; }
+.needs-cord { visibility: hidden; }
+[data-cord-on] .needs-cord { visibility: visible; }
+
+.story .drawing { height: 46svh; }
+.in-use .drawing { height: 76vw; max-height: 60svh; }
+.story { padding-block: 9svh 15svh; }
+.story .copy { padding-top: 2.75rem; }
+.hero-drawing { flex: 1 1 0; min-height: 40svh; margin: 1rem -0.5rem 1.5rem; }
+.contact-drawing { height: 42svh; margin-bottom: 3rem; }
+.record-drawing { position: absolute; top: 0; bottom: 0; right: -1.1rem; width: 3.6rem; }
+.record-drawing > * { position: sticky; top: 0; height: 100svh; }
+.process { display: grid; grid-template-columns: 7.6rem 1fr; gap: 1rem; margin-left: -0.75rem; }
+.process-steps { display: grid; grid-auto-rows: 1fr; }
+.process-steps > li { display: flex; flex-direction: column; justify-content: center; min-height: 14rem; }
+#track-record { --drift: 0rem; }
+
+@media (min-width: 900px) {
+  .drawing { --w: var(--tw); --h: var(--th); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 7vw; }
+  .story { padding-block: 0; }
+  .story .drawing { position: sticky; top: 8svh; height: 84svh; max-height: none; }
+  .story .copy { padding-block: 34svh 40svh; justify-self: center; }
+  .in-use { grid-template-columns: 1.55fr 1fr; gap: 5vw; }
+  .in-use-right { grid-template-columns: 1fr 1.55fr; }
+  .hero-drawing { position: absolute; inset: 5svh 14vw 27svh 14vw; margin: 0; }
+  .contact-drawing { position: absolute; top: 7svh; right: 2vw; width: 42vw; height: 56svh; margin: 0; }
+  .record-drawing { right: 3vw; width: 11vw; }
+  .process { display: block; margin-left: 0; }
+  .process-drawing { height: 46svh; margin-inline: -1vw; }
+  .process-steps { grid-template-columns: repeat(4, 1fr); }
+  .process-steps > li { justify-content: flex-start; min-height: 0; }
+  #track-record { --drift: 4.5vw; }
 }
 
-/* Visible, on-brand focus ring everywhere. */
-:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
-  border-radius: 0.75rem;
-}
-.on-dark :where(a, button, summary):focus-visible {
-  outline-color: var(--color-lime);
-}
+/* ---------- the product in use, inside a loop of the cord ---------- */
+.shots { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 4 / 3; width: calc(3 * min(100cqw / var(--w), 100cqh / var(--h))); }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.05; transition: opacity 0.5s, scale 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.shot[data-on] { opacity: 1; scale: 1; }
+.feature { display: block; cursor: pointer; text-align: left; opacity: 0.72; transition: opacity 0.3s; padding-block: 0.6rem; }
+[data-scene="raya"] .feature, [data-scene="mawid"] .feature { opacity: 0.88; }
+.feature:hover, .feature[aria-pressed="true"] { opacity: 1; }
+.feature[aria-pressed="true"] .detail { text-decoration: underline 0.09em; text-underline-offset: 0.2em; }
 
-/* Section label in an outline. */
-.pill {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 0.45rem 0.8rem;
-  font: 400 0.75rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+/* ---------- questions ---------- */
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: " +"; color: #d63a0c; }
+.faq[open] summary::after { content: " –"; }
+
+/* ---------- scoping tool: a letter with gaps to fill ---------- */
+.gap, .gap-text {
+  border: 0; border-radius: 0; background: linear-gradient(currentColor 0 0) 0 100% / 100% 2px no-repeat;
+  color: #1f35d6; font: inherit; letter-spacing: inherit;
 }
+.gap { appearance: none; field-sizing: content; max-width: 100%; padding: 0 0.1em; cursor: pointer; }
+.gap-text { display: block; width: 100%; resize: none; field-sizing: content; min-height: 3lh; padding: 0 0 0.3em; }
+.gap-text::placeholder { color: #5c6170; opacity: 1; }
+.word { cursor: pointer; color: #5c6170; transition: color 0.2s; padding-block: 0.15em; }
+.word:hover { color: #101114; }
+.word[aria-pressed="true"] { color: #1f35d6; background: linear-gradient(currentColor 0 0) 0 92% / 100% 2px no-repeat; }
+.submit { cursor: pointer; color: #1f35d6; }
+.submit:disabled { cursor: progress; opacity: 0.6; }
 
-/* Vertical rule with a cap at each end. */
-.capped {
-  background:
-    linear-gradient(color-mix(in srgb, currentColor 45%, transparent) 0 0) 0 0 / 5px 2.25rem no-repeat,
-    linear-gradient(color-mix(in srgb, currentColor 45%, transparent) 0 0) 0 100% / 5px 2.25rem no-repeat,
-    linear-gradient(color-mix(in srgb, currentColor 22%, transparent) 0 0) 2px 0 / 1px 100% no-repeat;
-}
-
-/* Out-of-focus colour, one mix per product. Always light enough for ink. */
-.field {
-  background:
-    radial-gradient(60% 70% at 12% 18%, var(--a), transparent 72%),
-    radial-gradient(55% 65% at 88% 30%, var(--b), transparent 72%),
-    radial-gradient(70% 60% at 50% 105%, var(--c), transparent 75%),
-    var(--d);
-}
-.field-mawid { --a: #6fb7b4; --b: #ff9d63; --c: #ffc48f; --d: #cfd9cf; }
-.field-waraq { --a: #7da4f2; --b: #a9d3f7; --c: #f0b9a4; --d: #c3cff2; }
-.field-maarifa { --a: #b79af0; --b: #f2a3b6; --c: #8fb0f0; --d: #dccbf0; }
-.field-tasdiq { --a: #7cc48a; --b: #e9dc6a; --c: #8fd0c4; --d: #cfe2b4; }
-.field-raya { --a: #ff8d68; --b: #f49ac0; --c: #ffcb70; --d: #fbc0ae; }
-.field-playbook { --a: #c8ccd8; --b: #ffd4a3; --c: #b9c6e8; --d: #dfe2ea; }
-
-/* ---------- motion (all of it disappears under prefers-reduced-motion) ---------- */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(0.35em); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes sharpen { from { opacity: 0.2; filter: blur(6px); } }
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(28px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes blink { 0%, 80%, 100% { opacity: 0.2 } 40% { opacity: 1 } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .dot { animation: blink 1.2s infinite both; }
-  .dot:nth-child(2) { animation-delay: 0.2s; }
-  .dot:nth-child(3) { animation-delay: 0.4s; }
-
-  /* Scroll-driven reveal, pure CSS. Browsers without view timelines just show the content. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-    .sharpen { view-timeline: --sharpen block; }
-    .sharpen .w {
-      display: inline-block;
-      animation: sharpen linear both;
-      animation-timeline: --sharpen;
-      animation-range: cover calc(18% + var(--i) * 28%) cover calc(28% + var(--i) * 28%);
-    }
-  }
-
-  .lift { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s; }
-  .lift:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.45); }
-  .lift .shot { transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .lift:hover .shot { transform: scale(1.035); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; }
 }

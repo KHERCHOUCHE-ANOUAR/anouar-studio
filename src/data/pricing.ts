@@ -1,5 +1,5 @@
 /**
- * The public pricing table behind every estimate the scoping agent produces.
+ * The public pricing table behind every estimate the scoping tool produces.
  *
  * Everything is in engineer-days so the maths stays transparent: days × day rate × multipliers,
  * then an uncertainty band. Edit the numbers here; the engine and the UI pick them up.

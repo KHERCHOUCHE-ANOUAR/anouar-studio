@@ -1,176 +1,150 @@
 import { CREDENTIALS, FAQ, PROCESS, SERVICES, TRACK_RECORD } from "@/data/content";
 import { SITE } from "@/data/site";
 import { CopyButton } from "./CopyButton";
+import { PullTheKnot } from "./PullTheKnot";
+import { Chapter, Drawing } from "./Scene";
 
-function SectionHead({ id, label, title, intro }: { id: string; label: string; title: React.ReactNode; intro?: string }) {
+export function Hero() {
   return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_1fr]">
-      <p className="pill h-fit w-fit">{label}</p>
-      <div>
-        <h2 id={id} className="display max-w-4xl text-5xl sm:text-7xl">{title}</h2>
-        {intro && <p className="mt-6 max-w-xl text-lg opacity-80">{intro}</p>}
+    <Chapter id="top" labelledBy="hero-title" className="hero">
+      <div className="wrap relative z-2 flex min-h-svh flex-col pt-7 pb-[calc(7vw+1.75rem)]">
+        <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+          <p className="font-medium">{SITE.owner}</p>
+          <p className="flex flex-wrap gap-x-7 gap-y-1">
+            <a href={SITE.contact.tel} className="thread">{SITE.contact.phone}</a>
+            <a href={SITE.contact.mailto} className="thread">{SITE.contact.email}</a>
+          </p>
+        </header>
+        <Drawing id="top" className="hero-drawing" alt="A tangled white cord" />
+        <div className="mt-auto grid items-end gap-x-16 gap-y-6 desk:grid-cols-[auto_minmax(0,27rem)] desk:justify-between">
+          <h1 id="hero-title" className="poster">Bring me <br />the knot.</h1>
+          <div>
+            <p>
+              I&apos;m Anouar, an {SITE.role} near Paris. I take the messy part of a business, the paper, photos, inboxes and manuals, and turn it into software that works every day.
+            </p>
+            <PullTheKnot className="mt-4" />
+          </div>
+        </div>
       </div>
-    </div>
+    </Chapter>
   );
 }
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-      <SectionHead id="services-title" label="Services" title="What I can do for you." intro="Senior, hands-on, end to end: from the first architecture sketch to the dashboard that tells you it is still working six months later." />
-      <ul className="mt-16 border-t border-ink/20 lg:ml-[16.5rem]">
-        {SERVICES.map((s) => (
-          <li key={s.title} className="reveal grid gap-x-10 gap-y-3 border-b border-ink/20 py-8 md:grid-cols-2">
-            <h3 className="display text-3xl sm:text-4xl">{s.title}</h3>
-            <p className="max-w-md text-muted">{s.outcome}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Chapter id="services" labelledBy="services-title" bend={0}>
+      <div className="wrap split story">
+        <Drawing id="services" className="desk:order-2" />
+        <div className="copy">
+          <h2 id="services-title" className="title">Seven ways to loosen one.</h2>
+          <p className="mt-6">Few problems need only one of these. I do all of them, which means fewer people between your question and the thing that answers it.</p>
+          <ul className="mt-12 space-y-7">
+            {SERVICES.map((s) => (
+              <li key={s.verb} className="grid grid-cols-[6.2rem_1fr] items-baseline gap-x-4 sm:grid-cols-[9rem_1fr]">
+                <span className="verb">{s.verb}</span>
+                <span>
+                  <span className="font-medium">{s.what}</span>
+                  <span className="soft block">{s.body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Chapter>
   );
 }
 
 export function TrackRecord() {
   return (
-    <section id="track-record" aria-labelledby="track-title" className="bg-white py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHead
-          id="track-title"
-          label="Track record"
-          title="Shipped where it has to be right."
-          intro="Aerospace, pharma, energy, legal: systems in production under real constraints. Client names stay confidential — sectors and numbers only."
-        />
-        <ol className="mt-16 divide-y divide-ink/10 border-y border-ink/10">
-          {TRACK_RECORD.map((c) => (
-            <li key={c.sector} className="reveal grid gap-6 py-10 lg:grid-cols-12 lg:gap-10">
-              <div className="lg:col-span-5">
-                <p className="eyebrow text-muted">{c.sector}</p>
-                <h3 className="display mt-3 text-3xl sm:text-4xl">{c.title}</h3>
-                <ul className="mt-4 flex flex-wrap gap-1.5 text-xs" aria-label="Techniques">
-                  {c.tags.map((t) => <li key={t} className="rounded-full border border-ink/15 px-2.5 py-1">{t}</li>)}
-                </ul>
-              </div>
-              <ul className="space-y-2 text-[15px] text-ink/80 lg:col-span-4">
-                {c.points.map((p) => (
-                  <li key={p} className="flex gap-3"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink" />{p}</li>
-                ))}
-              </ul>
-              <div className="lg:col-span-3 lg:text-right">
-                {c.stat && (
-                  <>
-                    <p className="display text-6xl sm:text-7xl">{c.stat.value}</p>
-                    <p className="mt-2 text-sm text-muted">{c.stat.label}</p>
-                  </>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-export function Credentials() {
-  return (
-    <section aria-labelledby="cred-title" className="mx-auto max-w-7xl px-6 py-24">
-      <h2 id="cred-title" className="sr-only">Credentials</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="reveal field field-waraq rounded-[2rem] p-7">
-          <p className="eyebrow text-ink/80">Microsoft certified</p>
-          <ul className="mt-6 space-y-4">
-            {CREDENTIALS.certifications.map((c) => (
-              <li key={c.code}><p className="display text-3xl">{c.code}</p><p className="text-sm text-ink/70">{c.title}</p></li>
+    <Chapter id="track-record" labelledBy="record-title" bend={2}>
+      <div className="wrap relative z-2 py-[max(8rem,18vh)]">
+        <div className="record-drawing"><Drawing id="track-record" /></div>
+        <div className="max-w-4xl max-desk:pr-14">
+          <h2 id="record-title" className="title max-w-[16ch]">The same work, on bigger knots.</h2>
+          <p className="mt-6 max-w-[34rem]">Those five are mine. This is what I have done for clients. It is under NDA, so you get the sector and not the name.</p>
+          <ol className="mt-20 space-y-14">
+            {TRACK_RECORD.map((c, i) => (
+              <li key={c.input} style={{ marginLeft: `calc(${[0, 2, 1, 3, 1, 2, 0][i]} * var(--drift))` }}>
+                <p className="case">
+                  <span className="soft">{c.input}</span> <span aria-hidden className="arrow">→</span> <span>{c.output}</span>
+                </p>
+                <p className="mt-3 max-w-[36rem]">
+                  <span className="font-medium">{c.sector}.</span> <span className="soft">{c.how}</span>
+                </p>
+              </li>
             ))}
-          </ul>
-        </div>
-        <div className="reveal field field-raya rounded-[2rem] p-7">
-          <p className="eyebrow text-ink/80">Works in</p>
-          <ul className="mt-6 space-y-2">
-            {CREDENTIALS.languages.map((l) => <li key={l} className="display text-3xl">{l}</li>)}
-          </ul>
-          <p className="mt-6 text-sm text-ink/70">Remote, worldwide — async-first, with a weekly demo.</p>
+          </ol>
+          <p className="mt-24 max-w-[34rem]">
+            Certified as {CREDENTIALS.certifications.join(", ")}. <span className="soft">At work in {CREDENTIALS.languages.join(", ")}.</span>
+          </p>
         </div>
       </div>
-    </section>
+    </Chapter>
   );
 }
 
 export function Process() {
   return (
-    <section id="process" aria-labelledby="process-title" className="on-dark mx-3 rounded-[2.5rem] bg-ink py-24 text-cream sm:mx-5 sm:py-32">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHead id="process-title" label="Process" title="Small steps, real data, every week." intro="You see working software on your own data within the first month — and you can stop after any phase with something useful in hand." />
-        <ol className="mt-16 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map((s) => (
-            <li key={s.n} className="reveal relative capped pl-7">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-sm text-lime">{s.n}</span>
-                <span className="rounded-full bg-cream/10 px-3 py-1 text-xs">{s.duration}</span>
-              </div>
-              <h3 className="display mt-10 text-4xl">{s.title}</h3>
-              <p className="mt-3 text-[15px] text-cream/70">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+    <Chapter id="process" labelledBy="process-title" bend={1}>
+      <div className="wrap relative z-2 pt-[10vh] pb-[16vh]">
+        <h2 id="process-title" className="title max-w-[14ch]">How it comes undone.</h2>
+        <div className="process mt-10 desk:mt-4">
+          <Drawing id="process" className="process-drawing" alt="The same cord, knotted at one end and straight at the other" />
+          <ol className="process-steps">
+            {PROCESS.map((p) => (
+              <li key={p.title} className="desk:pr-8">
+                <h3 className="verb">{p.title}</h3>
+                <p className="mt-2 font-medium">{p.duration}</p>
+                <p className="soft mt-2">{p.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
-    </section>
+    </Chapter>
   );
 }
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <p className="pill w-fit">FAQ</p>
-          <h2 id="faq-title" className="display mt-4 text-6xl">Good questions.</h2>
-        </div>
-        <div className="divide-y divide-ink/10 border-y border-ink/10 lg:col-span-8">
-          {FAQ.map((f) => (
-            <details key={f.q} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
-                <h3 className="display text-2xl sm:text-3xl">{f.q}</h3>
-                <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-xl transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink/75">{f.a}</p>
-            </details>
-          ))}
-        </div>
+    <div className="mt-40 grid gap-x-16 gap-y-8 desk:grid-cols-[1fr_2fr]">
+      <h2 className="title">Before you ask.</h2>
+      <div className="space-y-2">
+        {FAQ.map((f) => (
+          <details key={f.q} className="faq">
+            <summary className="case cursor-pointer py-3">{f.q}</summary>
+            <p className="max-w-[38rem] pt-1 pb-6">{f.a}</p>
+          </details>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
 
-/** Last call and footer share one field of colour; the footer is a card resting on it. */
 export function Contact() {
+  const { contact, links } = SITE;
   return (
-    <div className="field field-mawid">
-      <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-7xl px-6 py-28 text-center sm:py-40">
-        <h2 id="contact-title" className="display mx-auto max-w-5xl text-[clamp(3.2rem,8vw,7.5rem)]">Got a process that should run itself?</h2>
-        <p className="mx-auto mt-7 max-w-xl text-lg">Call me or write a few lines about the problem. I answer myself.</p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-          <a href={SITE.contact.tel} className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">{SITE.contact.phone}</a>
-          <CopyButton value={SITE.contact.phone} what="phone number" className="border-b border-current pb-0.5 font-medium" />
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-          <a href={SITE.contact.mailto} className="break-all border-b border-current pb-0.5 text-lg font-medium">{SITE.contact.email}</a>
-          <CopyButton value={SITE.contact.email} what="email address" className="border-b border-current pb-0.5 font-medium" />
-        </div>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-          <a href={SITE.links.linkedin} rel="noopener" className="border-b border-current pb-0.5 font-medium">LinkedIn</a>
-          <a href={SITE.links.github} rel="noopener" className="border-b border-current pb-0.5 font-medium">GitHub</a>
-        </div>
-      </section>
-      <footer className="px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="flex flex-wrap items-end justify-between gap-8 rounded-[2rem] bg-white p-7 text-sm text-muted sm:p-10">
-          <div>
-            <p className="display text-4xl text-ink">anouar.studio</p>
-            <p className="mt-5">© 2026 Anouar Kherchouche, AI engineer &amp; architect. Code MIT; content &amp; photos © Anouar Kherchouche.</p>
-          </div>
-          <p>Client work is described by sector only. <a href={SITE.links.repo} className="text-ink underline underline-offset-4">Source of this site</a></p>
-        </div>
-      </footer>
-    </div>
+    <Chapter id="contact" labelledBy="contact-title" bend={3}>
+      <div className="wrap relative z-2 flex min-h-svh flex-col justify-end pt-24 pb-10">
+        <Drawing id="contact" className="contact-drawing" alt="The cord, shaped into a telephone" />
+        <h2 id="contact-title" className="title max-w-[14ch]">Call me. Or write, if it&apos;s late.</h2>
+        <address className="mt-10 space-y-3 not-italic">
+          <p className="reach">
+            <a href={contact.tel} className="reach-link">{contact.phone}</a>
+            <CopyButton value={contact.phone} what="the phone number" className="copy-link" />
+          </p>
+          <p className="reach">
+            <a href={contact.mailto} className="reach-link reach-mail">{contact.email.split("@")[0]}<wbr />@gmail.com</a>
+            <CopyButton value={contact.email} what="the email address" className="copy-link" />
+          </p>
+        </address>
+        <footer className="mt-16 flex flex-wrap items-baseline gap-x-7 gap-y-2">
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="thread">LinkedIn</a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="thread">GitHub</a>
+          <span>Évry, France. Remote is fine.</span>
+        </footer>
+      </div>
+    </Chapter>
   );
 }

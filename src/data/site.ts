@@ -1,12 +1,12 @@
 /** Site-wide links and identity. Edit here; every section reads from this file. */
 export const SITE = {
-  name: "Anouar Kherchouche — Agentic AI Studio",
   shortName: "anouar.studio",
   owner: "Anouar Kherchouche",
-  role: "AI engineer & architect",
+  role: "AI and machine-learning engineer",
+  title: "Anouar Kherchouche, AI and machine-learning engineer",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://anouar-studio.vercel.app",
   description:
-    "I build AI agents that finish the job: agentic systems, RAG, document intelligence and MLOps on Azure, shipped in regulated industries.",
+    "Anouar Kherchouche turns messy, real-world work into software that runs in production: document intelligence, search and language models, computer vision, model training, cloud and full products.",
   /** Direct contact, shown on the site on purpose. */
   contact: {
     phone: "+33 7 49 35 68 58",
@@ -17,6 +17,5 @@ export const SITE = {
   links: {
     github: "https://github.com/KHERCHOUCHE-ANOUAR",
     linkedin: "https://www.linkedin.com/in/anouar-kherchouche-ph-d-6a34bb127/",
-    repo: "https://github.com/KHERCHOUCHE-ANOUAR/anouar-studio",
   },
 } as const;

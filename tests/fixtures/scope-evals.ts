@@ -1,5 +1,5 @@
 /**
- * Eval-style fixtures for the scoping agent: realistic client needs → the capabilities the spec
+ * Eval-style fixtures for the scoping tool: realistic client needs → the capabilities the spec
  * must contain and the architecture pattern the deterministic planner must choose.
  * They run on the offline mock extractor in CI; the same needs can be replayed against a real model.
  */

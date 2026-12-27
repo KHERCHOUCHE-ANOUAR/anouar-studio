@@ -1,40 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Newsreader } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
+import { SERVICES } from "@/data/content";
+import { scene } from "@/data/scenes";
 import { SITE } from "@/data/site";
 import "./globals.css";
 
-const serif = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], axes: ["opsz"] });
-const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
+const sans = Host_Grotesk({ variable: "--font-host", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: {
-    default: "Anouar Kherchouche — AI agents that finish the job",
-    template: "%s · Anouar Kherchouche",
-  },
+  title: SITE.title,
   description: SITE.description,
   applicationName: SITE.shortName,
   authors: [{ name: SITE.owner, url: SITE.links.github }],
-  keywords: ["AI engineer", "AI architect", "agentic AI", "AI agents", "RAG", "document intelligence", "LLMOps", "MLOps", "Azure", "freelance"],
+  keywords: ["AI engineer", "machine learning engineer", "document intelligence", "RAG", "computer vision", "MLOps", "Azure", "full-stack AI products", "freelance"],
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: SITE.shortName,
-    title: "AI agents that finish the job — Anouar Kherchouche",
-    description: SITE.description,
-  },
-  twitter: { card: "summary_large_image", title: "AI agents that finish the job", description: SITE.description },
+  openGraph: { type: "website", url: "/", siteName: SITE.shortName, title: SITE.title, description: SITE.description },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#f6d9c6" };
+export const viewport: Viewport = { themeColor: scene("top").ground };
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Anouar Kherchouche",
-  jobTitle: "AI engineer & architect",
+  name: SITE.owner,
+  jobTitle: SITE.role,
+  knowsAbout: SERVICES.map((s) => s.what),
   url: SITE.url,
   sameAs: [SITE.links.github, SITE.links.linkedin],
   knowsLanguage: ["fr", "en", "ar"],
@@ -44,9 +37,9 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream">
+    <html lang="en" className={`${sans.variable} antialiased`}>
+      <body className="font-sans">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#101114] focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
         {children}

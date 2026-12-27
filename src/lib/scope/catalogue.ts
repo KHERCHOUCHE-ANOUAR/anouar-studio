@@ -1,5 +1,5 @@
 /**
- * The fixed vocabulary of the scoping agent.
+ * The fixed vocabulary of the scoping tool.
  *
  * The LLM (or the offline mock) may only answer with ids from these lists. Anything else is
  * dropped by `sanitiseExtraction` before deterministic code sees it.
