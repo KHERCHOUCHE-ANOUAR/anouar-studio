@@ -1,8 +1,6 @@
 const STATS = [
-  { value: "PhD", label: "in artificial intelligence" },
   { value: "5+", label: "years shipping AI in regulated industries" },
   { value: "6", label: "agentic products, built and tested" },
-  { value: "4", label: "peer-reviewed publications" },
 ];
 
 const TEXT = [
@@ -29,7 +27,7 @@ export function Story() {
           })}
         </div>
       </div>
-      <dl className="mt-24 grid grid-cols-2 gap-x-6 gap-y-10 lg:ml-[16.5rem] lg:grid-cols-4">
+      <dl className="mt-24 grid grid-cols-2 gap-x-6 gap-y-10 lg:ml-[16.5rem] lg:grid-cols-3">
         {STATS.map((s) => (
           <div key={s.label} className="flex flex-col-reverse justify-end">
             <dt className="mt-2 max-w-44 text-[15px] text-muted">{s.label}</dt>

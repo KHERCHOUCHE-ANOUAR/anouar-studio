@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Dr. Anouar Kherchouche — AI agents that finish the job.";
+export const alt = "Anouar Kherchouche — AI agents that finish the job.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -28,7 +28,7 @@ export default async function Image() {
           <div style={{ display: "flex", fontFamily: "Newsreader", fontSize: 40, letterSpacing: "-0.04em" }}>
             anouar.studio
           </div>
-          <div style={{ display: "flex", color: "#14151c" }}>Dr. Anouar Kherchouche · AI engineer & architect</div>
+          <div style={{ display: "flex", color: "#14151c" }}>Anouar Kherchouche · AI engineer & architect</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontFamily: "Newsreader", fontSize: 148, lineHeight: 0.95, letterSpacing: "-0.03em" }}>
           <span>AI agents that</span>

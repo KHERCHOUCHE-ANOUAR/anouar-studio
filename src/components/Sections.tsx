@@ -1,5 +1,6 @@
 import { CREDENTIALS, FAQ, PROCESS, SERVICES, TRACK_RECORD } from "@/data/content";
 import { SITE } from "@/data/site";
+import { CopyButton } from "./CopyButton";
 
 function SectionHead({ id, label, title, intro }: { id: string; label: string; title: React.ReactNode; intro?: string }) {
   return (
@@ -74,27 +75,13 @@ export function Credentials() {
   return (
     <section aria-labelledby="cred-title" className="mx-auto max-w-7xl px-6 py-24">
       <h2 id="cred-title" className="sr-only">Credentials</h2>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <div className="reveal rounded-[2rem] bg-ink p-7 text-cream">
-          <p className="eyebrow text-cream/60">Education</p>
-          <ul className="mt-6 space-y-5">
-            {CREDENTIALS.education.map((e) => (
-              <li key={e.title}><p className="display text-2xl">{e.title}</p><p className="mt-1 text-sm text-cream/60">{e.detail}</p></li>
-            ))}
-          </ul>
-        </div>
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="reveal field field-waraq rounded-[2rem] p-7">
           <p className="eyebrow text-ink/80">Microsoft certified</p>
           <ul className="mt-6 space-y-4">
             {CREDENTIALS.certifications.map((c) => (
               <li key={c.code}><p className="display text-3xl">{c.code}</p><p className="text-sm text-ink/70">{c.title}</p></li>
             ))}
-          </ul>
-        </div>
-        <div className="reveal field field-maarifa rounded-[2rem] p-7">
-          <p className="eyebrow text-ink/80">Peer-reviewed</p>
-          <ul className="mt-6 space-y-2">
-            {CREDENTIALS.publications.map((p) => <li key={p} className="display text-3xl">{p}</li>)}
           </ul>
         </div>
         <div className="reveal field field-raya rounded-[2rem] p-7">
@@ -161,9 +148,16 @@ export function Contact() {
     <div className="field field-mawid">
       <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-7xl px-6 py-28 text-center sm:py-40">
         <h2 id="contact-title" className="display mx-auto max-w-5xl text-[clamp(3.2rem,8vw,7.5rem)]">Got a process that should run itself?</h2>
-        <p className="mx-auto mt-7 max-w-xl text-lg">Send me a few lines about the problem, or paste the proposal from the scoping agent.</p>
+        <p className="mx-auto mt-7 max-w-xl text-lg">Call me or write a few lines about the problem. I answer myself.</p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-          <a href={SITE.links.upwork} rel="noopener" className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">Hire me on Upwork <span aria-hidden>↗</span></a>
+          <a href={SITE.contact.tel} className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">{SITE.contact.phone}</a>
+          <CopyButton value={SITE.contact.phone} what="phone number" className="border-b border-current pb-0.5 font-medium" />
+        </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+          <a href={SITE.contact.mailto} className="break-all border-b border-current pb-0.5 text-lg font-medium">{SITE.contact.email}</a>
+          <CopyButton value={SITE.contact.email} what="email address" className="border-b border-current pb-0.5 font-medium" />
+        </div>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
           <a href={SITE.links.linkedin} rel="noopener" className="border-b border-current pb-0.5 font-medium">LinkedIn</a>
           <a href={SITE.links.github} rel="noopener" className="border-b border-current pb-0.5 font-medium">GitHub</a>
         </div>
@@ -172,7 +166,7 @@ export function Contact() {
         <div className="flex flex-wrap items-end justify-between gap-8 rounded-[2rem] bg-white p-7 text-sm text-muted sm:p-10">
           <div>
             <p className="display text-4xl text-ink">anouar.studio</p>
-            <p className="mt-5">© 2026 Dr. Anouar Kherchouche, AI engineer &amp; architect. Code MIT; content &amp; photos © Anouar Kherchouche.</p>
+            <p className="mt-5">© 2026 Anouar Kherchouche, AI engineer &amp; architect. Code MIT; content &amp; photos © Anouar Kherchouche.</p>
           </div>
           <p>Client work is described by sector only. <a href={SITE.links.repo} className="text-ink underline underline-offset-4">Source of this site</a></p>
         </div>

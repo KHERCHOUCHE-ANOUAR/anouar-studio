@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { llmConfig, parseJsonObject, type LlmConfig } from "@/lib/scope/llm";
-import { proposalToMarkdown } from "@/lib/scope/markdown";
+import { proposalMailto, proposalToMarkdown } from "@/lib/scope/markdown";
 import { firstSentence, mockExtract } from "@/lib/scope/mock";
 import { acceptPhrasing } from "@/lib/scope/phrase";
 import { runScope } from "@/lib/scope/pipeline";
@@ -88,10 +88,14 @@ describe("guards and helpers", () => {
   });
   it("exports a complete Markdown proposal", async () => {
     const p = await runScope(NEED, { budget: "15-40k" }, llmConfig({}));
-    const md = proposalToMarkdown(p, { upworkUrl: "https://upwork.test/me" });
+    const md = proposalToMarkdown(p, { contact: { email: "me@mail.test", phone: "+33 1 00 00 00 00" } });
     expect(md).toMatch(/^# Project proposal — Agentic RAG assistant/);
     for (const h of ["## Architecture components", "## Phased plan", "## Risks & mitigations", "## Estimate breakdown"]) expect(md).toContain(h);
-    expect(md).toContain("https://upwork.test/me");
+    expect(md).toContain("me@mail.test · +33 1 00 00 00 00");
+    const mail = new URL(proposalMailto(p, "me@mail.test"));
+    expect(mail.protocol + mail.pathname).toBe("mailto:me@mail.test");
+    expect(mail.searchParams.get("subject")).toContain(p.plan.pattern.name);
+    expect(mail.searchParams.get("body")).toContain(p.spec.problem.slice(0, 40));
     expect(md).toContain("$15k – $40k");
   });
 });

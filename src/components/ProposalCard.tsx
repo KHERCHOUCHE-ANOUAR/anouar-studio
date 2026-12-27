@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SITE } from "@/data/site";
 import { CAPABILITIES, labelOf } from "@/lib/scope/catalogue";
-import { proposalToMarkdown } from "@/lib/scope/markdown";
+import { proposalMailto, proposalToMarkdown } from "@/lib/scope/markdown";
 import { money } from "@/lib/scope/plan";
 import type { Proposal, RiskLevel } from "@/lib/scope/types";
 
@@ -21,7 +21,7 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
   const { spec, plan, summary, trace } = proposal;
   const e = plan.estimate;
   const [copied, setCopied] = useState(false);
-  const md = () => proposalToMarkdown(proposal, { siteUrl: SITE.url, upworkUrl: SITE.links.upwork });
+  const md = () => proposalToMarkdown(proposal, { siteUrl: SITE.url, contact: SITE.contact });
   const totalMs = trace.reduce((s, t) => s + t.ms, 0);
   const buildWeeks = plan.phases.filter((p) => p.weeks !== null);
 
@@ -188,8 +188,8 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
           <button type="button" onClick={download} className="rounded-full border border-ink/20 px-5 py-3 font-semibold hover:bg-ink/5">
             Download as Markdown
           </button>
-          <a href={SITE.links.upwork} rel="noopener" className="rounded-full bg-lime px-5 py-3 font-semibold">
-            Discuss on Upwork <span aria-hidden>↗</span>
+          <a href={proposalMailto(proposal, SITE.contact.email)} data-testid="mail-proposal" className="rounded-full bg-lime px-5 py-3 font-semibold">
+            Email it to me
           </a>
           <span role="status" className="sr-only">{copied ? "Proposal copied to clipboard" : ""}</span>
         </div>

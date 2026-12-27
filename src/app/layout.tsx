@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.shortName,
   authors: [{ name: SITE.owner, url: SITE.links.github }],
-  keywords: ["AI engineer", "AI architect", "agentic AI", "AI agents", "RAG", "document intelligence", "LLMOps", "MLOps", "Azure", "freelance", "Upwork"],
+  keywords: ["AI engineer", "AI architect", "agentic AI", "AI agents", "RAG", "document intelligence", "LLMOps", "MLOps", "Azure", "freelance"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     siteName: SITE.shortName,
-    title: "AI agents that finish the job — Dr. Anouar Kherchouche",
+    title: "AI agents that finish the job — Anouar Kherchouche",
     description: SITE.description,
   },
   twitter: { card: "summary_large_image", title: "AI agents that finish the job", description: SITE.description },
@@ -34,12 +34,12 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Anouar Kherchouche",
-  honorificPrefix: "Dr.",
   jobTitle: "AI engineer & architect",
   url: SITE.url,
   sameAs: [SITE.links.github, SITE.links.linkedin],
   knowsLanguage: ["fr", "en", "ar"],
-  alumniOf: "Université de Poitiers",
+  email: SITE.contact.mailto,
+  telephone: SITE.contact.phone,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

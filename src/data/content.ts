@@ -70,26 +70,14 @@ export const TRACK_RECORD: Case[] = [
     points: ["Agents propose, people validate", "Multi-environment CI/CD with approval gates"],
     tags: ["LangGraph", "Human-in-the-loop", "CI/CD"],
   },
-  {
-    sector: "University hospital research lab",
-    title: "PhD — explainable transformers for early Alzheimer's detection",
-    stat: { value: "10k+", label: "subjects / day, batch inference" },
-    points: ["Explainable transformer models on brain imaging", "Publications: MICCAI 2022 · ICIP 2022 · CMIG 2022 · TETCI 2023"],
-    tags: ["Research", "Explainability", "Medical imaging"],
-  },
 ];
 
 export const CREDENTIALS = {
-  education: [
-    { title: "PhD in Artificial Intelligence", detail: "Université de Poitiers" },
-    { title: "Telecommunications engineering degree", detail: "Engineering diploma" },
-  ],
   certifications: [
     { code: "AI-102", title: "Microsoft Certified: Azure AI Engineer Associate" },
     { code: "DP-100", title: "Azure Data Scientist Associate" },
     { code: "AZ-900", title: "Azure Fundamentals" },
   ],
-  publications: ["MICCAI 2022", "ICIP 2022", "CMIG 2022", "TETCI 2023"],
   languages: ["French", "English", "Arabic"],
 };
 

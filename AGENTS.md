@@ -1,6 +1,6 @@
 # AGENTS.md — working agreement for AI coding agents (Claude Code, Copilot, Codex…)
 
-This repo is the **studio site** of Dr. Anouar Kherchouche: hero, product wall, an interactive
+This repo is the **studio site** of Anouar Kherchouche: hero, product wall, an interactive
 "Scope my project" agent, services, track record, credentials, process, FAQ and contact.
 A single Next.js 16 app (App Router, Tailwind v4, Cache Components) at the repo root.
 
@@ -17,7 +17,7 @@ facts is rejected and replaced by the template.
   `plan.ts` (decisions + estimate), `mock.ts` (offline extractor), `llm.ts` (Anthropic / OpenAI-compatible
   via fetch), `phrase.ts` (template + number guard), `pipeline.ts`, `markdown.ts`, `rate-limit.ts`.
 - `src/data/` — **edit content here**: `products.ts` (wall + demo URLs), `pricing.ts` (pricing table),
-  `site.ts` (links incl. Upwork placeholder), `content.ts` (services, track record, FAQ…).
+  `site.ts` (phone, email, links), `content.ts` (services, track record, FAQ…).
 - `tests/` — vitest unit tests + `fixtures/scope-evals.ts` (eval-style needs → capabilities/pattern).
 - `scripts/screenshots.mjs` — Playwright, drives the real site into `docs/screenshots/`.
 
@@ -28,7 +28,8 @@ facts is rejected and replaced by the template.
 
 ## Conventions
 - **No client or employer names anywhere.** Sector descriptors only. Only real, reported numbers.
-- No phone number, no email address on the site; contact is Upwork / LinkedIn / GitHub.
+- Contact is direct: the phone number and personal email in `site.ts`, shown at the owner's request. No other
+  personal details, no work email, no marketplace links, no academic titles.
 - Provider via `STUDIO_LLM_PROVIDER` = `mock` (default) | `anthropic` | `openai`. The site, tests and
   CI must work with zero keys. Keys are server-only — never `NEXT_PUBLIC_*`.
 - Design tokens are shared with the products (`src/app/globals.css`): cream / ink / pastels,

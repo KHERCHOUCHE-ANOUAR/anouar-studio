@@ -33,7 +33,7 @@ export function Hero() {
           AI agents that <br className="hidden sm:block" />finish the job.
         </h1>
         <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed sm:text-xl">
-          I’m Dr. Anouar Kherchouche, AI engineer and architect. I design, build and ship agents for regulated industries, and these are five of mine.
+          I’m Anouar Kherchouche, AI engineer and architect. I design, build and ship agents for regulated industries, and these are five of mine.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
           <a href="#scope" className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">Scope your project</a>

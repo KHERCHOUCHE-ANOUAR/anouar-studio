@@ -4,7 +4,7 @@
 
 **AI agents that finish the job.**
 
-The studio site of Dr. Anouar Kherchouche (AI engineer & architect): a wall of open-source agentic
+The studio site of Anouar Kherchouche (AI engineer & architect): a wall of open-source agentic
 products, and a **"Scope my project" agent** that turns a few lines of text into an architecture,
 a phased plan, risks and an indicative estimate.
 
@@ -50,7 +50,7 @@ need + optional chips (industry, data sources, languages, timeline, budget)
   Default `mock` — the live site, tests and CI need zero keys. A provider without a key degrades to mock.
 - **Guardrails**: input cap, in-memory rate limit (8 / 10 min / instance), body-size limit, catalogue
   sanitising, number guard on phrasing, `Cache-Control: no-store`, nothing persisted.
-- **Output**: a proposal card with *Copy proposal*, *Download as Markdown* and *Discuss on Upwork*, plus
+- **Output**: a proposal card with *Copy proposal*, *Download as Markdown* and *Email it to me* (prefilled mail), plus
   an "under the hood" trace showing which step was model, mock or code.
 
 ## Edit the content
@@ -59,8 +59,8 @@ need + optional chips (industry, data sources, languages, timeline, budget)
 | --- | --- |
 | Products, demo URLs, screenshots | `src/data/products.ts` + `public/products/<slug>/` |
 | Pricing table | `src/data/pricing.ts` |
-| Upwork / LinkedIn / GitHub links, site URL | `src/data/site.ts` (Upwork is a placeholder) |
-| Services, track record, credentials, process, FAQ | `src/data/content.ts` |
+| Phone, email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
+| Services, track record, certifications, process, FAQ | `src/data/content.ts` |
 
 Track record uses **sector descriptors only** — no client or employer names, by design.
 

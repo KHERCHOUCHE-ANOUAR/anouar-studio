@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SITE } from "@/data/site";
 
 const NAV = [
   ["Products", "#products"],
@@ -38,8 +37,8 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a href={SITE.links.upwork} className="whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-cream transition-transform hover:-translate-y-0.5" rel="noopener">
-            <span className="hidden sm:inline">Hire me on </span>Upwork <span aria-hidden>↗</span>
+          <a href="#contact" className="whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-cream transition-transform hover:-translate-y-0.5">
+            Contact me
           </a>
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} className="grid size-11 place-items-center rounded-full border border-ink/15 lg:hidden">
             <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
