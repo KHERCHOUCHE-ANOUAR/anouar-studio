@@ -1,14 +1,14 @@
 import { CREDENTIALS, FAQ, PROCESS, SERVICES, TRACK_RECORD } from "@/data/content";
 import { SITE } from "@/data/site";
 
-function SectionHead({ id, eyebrow, title, intro, dark }: { id: string; eyebrow: string; title: React.ReactNode; intro?: string; dark?: boolean }) {
+function SectionHead({ id, label, title, intro }: { id: string; label: string; title: React.ReactNode; intro?: string }) {
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-      <div className="lg:col-span-8">
-        <p className={`eyebrow ${dark ? "text-cream/60" : "text-muted"}`}>{eyebrow}</p>
-        <h2 id={id} className="display mt-4 text-6xl sm:text-8xl">{title}</h2>
+    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_1fr]">
+      <p className="pill h-fit w-fit">{label}</p>
+      <div>
+        <h2 id={id} className="display max-w-4xl text-5xl sm:text-7xl">{title}</h2>
+        {intro && <p className="mt-6 max-w-xl text-lg opacity-80">{intro}</p>}
       </div>
-      {intro && <p className={`text-lg lg:col-span-4 ${dark ? "text-cream/70" : "text-ink/75"}`}>{intro}</p>}
     </div>
   );
 }
@@ -16,13 +16,12 @@ function SectionHead({ id, eyebrow, title, intro, dark }: { id: string; eyebrow:
 export function Services() {
   return (
     <section id="services" aria-labelledby="services-title" className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-      <SectionHead id="services-title" eyebrow="Services" title="What I can do for you." intro="Senior, hands-on, end to end: from the first architecture sketch to the dashboard that tells you it is still working six months later." />
-      <ul className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SERVICES.map((s, i) => (
-          <li key={s.title} className={`reveal flex min-h-64 flex-col rounded-[2rem] p-7 ${s.color} ${s.color === "bg-white" ? "border border-ink/10" : ""}`}>
-            <p className="font-mono text-sm text-ink/60">0{i + 1}</p>
-            <h3 className="display mt-auto pt-10 text-3xl">{s.title}</h3>
-            <p className="mt-3 text-[15px] text-ink/75">{s.outcome}</p>
+      <SectionHead id="services-title" label="Services" title="What I can do for you." intro="Senior, hands-on, end to end: from the first architecture sketch to the dashboard that tells you it is still working six months later." />
+      <ul className="mt-16 border-t border-ink/20 lg:ml-[16.5rem]">
+        {SERVICES.map((s) => (
+          <li key={s.title} className="reveal grid gap-x-10 gap-y-3 border-b border-ink/20 py-8 md:grid-cols-2">
+            <h3 className="display text-3xl sm:text-4xl">{s.title}</h3>
+            <p className="max-w-md text-muted">{s.outcome}</p>
           </li>
         ))}
       </ul>
@@ -32,12 +31,12 @@ export function Services() {
 
 export function TrackRecord() {
   return (
-    <section id="track-record" aria-labelledby="track-title" className="border-t border-ink/10 bg-cream py-24 sm:py-32">
+    <section id="track-record" aria-labelledby="track-title" className="bg-white py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHead
           id="track-title"
-          eyebrow="Track record"
-          title={<>Shipped where it <span className="mark">has to be right.</span></>}
+          label="Track record"
+          title="Shipped where it has to be right."
           intro="Aerospace, pharma, energy, legal: systems in production under real constraints. Client names stay confidential — sectors and numbers only."
         />
         <ol className="mt-16 divide-y divide-ink/10 border-y border-ink/10">
@@ -84,22 +83,22 @@ export function Credentials() {
             ))}
           </ul>
         </div>
-        <div className="reveal rounded-[2rem] bg-sky p-7">
-          <p className="eyebrow text-ink/60">Microsoft certified</p>
+        <div className="reveal field field-waraq rounded-[2rem] p-7">
+          <p className="eyebrow text-ink/80">Microsoft certified</p>
           <ul className="mt-6 space-y-4">
             {CREDENTIALS.certifications.map((c) => (
               <li key={c.code}><p className="display text-3xl">{c.code}</p><p className="text-sm text-ink/70">{c.title}</p></li>
             ))}
           </ul>
         </div>
-        <div className="reveal rounded-[2rem] bg-lilac p-7">
-          <p className="eyebrow text-ink/60">Peer-reviewed</p>
+        <div className="reveal field field-maarifa rounded-[2rem] p-7">
+          <p className="eyebrow text-ink/80">Peer-reviewed</p>
           <ul className="mt-6 space-y-2">
             {CREDENTIALS.publications.map((p) => <li key={p} className="display text-3xl">{p}</li>)}
           </ul>
         </div>
-        <div className="reveal rounded-[2rem] bg-blush p-7">
-          <p className="eyebrow text-ink/60">Works in</p>
+        <div className="reveal field field-raya rounded-[2rem] p-7">
+          <p className="eyebrow text-ink/80">Works in</p>
           <ul className="mt-6 space-y-2">
             {CREDENTIALS.languages.map((l) => <li key={l} className="display text-3xl">{l}</li>)}
           </ul>
@@ -112,19 +111,18 @@ export function Credentials() {
 
 export function Process() {
   return (
-    <section id="process" aria-labelledby="process-title" className="on-dark bg-forest py-24 text-cream sm:py-32">
+    <section id="process" aria-labelledby="process-title" className="on-dark mx-3 rounded-[2.5rem] bg-ink py-24 text-cream sm:mx-5 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHead id="process-title" dark eyebrow="Process" title="Small steps, real data, every week." intro="You see working software on your own data within the first month — and you can stop after any phase with something useful in hand." />
-        <ol className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map((s, i) => (
-            <li key={s.n} className="reveal relative rounded-[2rem] border border-cream/15 p-7">
+        <SectionHead id="process-title" label="Process" title="Small steps, real data, every week." intro="You see working software on your own data within the first month — and you can stop after any phase with something useful in hand." />
+        <ol className="mt-16 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
+          {PROCESS.map((s) => (
+            <li key={s.n} className="reveal relative capped pl-7">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-sm text-lime">{s.n}</span>
                 <span className="rounded-full bg-cream/10 px-3 py-1 text-xs">{s.duration}</span>
               </div>
               <h3 className="display mt-10 text-4xl">{s.title}</h3>
               <p className="mt-3 text-[15px] text-cream/70">{s.body}</p>
-              {i < PROCESS.length - 1 && <span aria-hidden className="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full bg-lime text-xs text-ink lg:flex">→</span>}
             </li>
           ))}
         </ol>
@@ -138,7 +136,7 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="eyebrow text-muted">FAQ</p>
+          <p className="pill w-fit">FAQ</p>
           <h2 id="faq-title" className="display mt-4 text-6xl">Good questions.</h2>
         </div>
         <div className="divide-y divide-ink/10 border-y border-ink/10 lg:col-span-8">
@@ -157,42 +155,28 @@ export function Faq() {
   );
 }
 
+/** Last call and footer share one field of colour; the footer is a card resting on it. */
 export function Contact() {
-  const links = [
-    { label: "Hire me on Upwork", href: SITE.links.upwork, cls: "bg-lime text-ink" },
-    { label: "LinkedIn", href: SITE.links.linkedin, cls: "border border-cream/30 hover:bg-cream/10" },
-    { label: "GitHub", href: SITE.links.github, cls: "border border-cream/30 hover:bg-cream/10" },
-  ];
   return (
-    <>
-    <section id="contact" aria-labelledby="contact-title" className="on-dark bg-ink text-cream">
-      <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-        <p className="eyebrow text-cream/60">Contact</p>
-        <h2 id="contact-title" className="display mt-6 max-w-5xl text-[clamp(3.2rem,8vw,8rem)]">
-          Got a process that should <span className="text-lime">run itself?</span>
-        </h2>
-        <p className="mt-8 max-w-xl text-lg text-cream/70">
-          Send me a message with a few lines about the problem — or paste the proposal from the scoping agent.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          {links.map((l) => (
-            <a key={l.label} href={l.href} rel="noopener" className={`rounded-full px-7 py-4 text-lg font-semibold transition-transform hover:-translate-y-0.5 ${l.cls}`}>
-              {l.label} <span aria-hidden>↗</span>
-            </a>
-          ))}
+    <div className="field field-mawid">
+      <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-7xl px-6 py-28 text-center sm:py-40">
+        <h2 id="contact-title" className="display mx-auto max-w-5xl text-[clamp(3.2rem,8vw,7.5rem)]">Got a process that should run itself?</h2>
+        <p className="mx-auto mt-7 max-w-xl text-lg">Send me a few lines about the problem, or paste the proposal from the scoping agent.</p>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+          <a href={SITE.links.upwork} rel="noopener" className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">Hire me on Upwork <span aria-hidden>↗</span></a>
+          <a href={SITE.links.linkedin} rel="noopener" className="border-b border-current pb-0.5 font-medium">LinkedIn</a>
+          <a href={SITE.links.github} rel="noopener" className="border-b border-current pb-0.5 font-medium">GitHub</a>
         </div>
-      </div>
-    </section>
-      <footer className="on-dark border-t border-cream/10 bg-ink text-cream">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-cream/60">
-          <p>
-            © 2026 Dr. Anouar Kherchouche — AI engineer &amp; architect. Code MIT; content &amp; photos © Anouar Kherchouche.
-          </p>
-          <p>
-            Client work is described by sector only. <a href={SITE.links.repo} className="underline underline-offset-2 hover:text-cream">Source of this site ↗</a>
-          </p>
+      </section>
+      <footer className="px-3 pb-3 sm:px-5 sm:pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-8 rounded-[2rem] bg-white p-7 text-sm text-muted sm:p-10">
+          <div>
+            <p className="display text-4xl text-ink">anouar.studio</p>
+            <p className="mt-5">© 2026 Dr. Anouar Kherchouche, AI engineer &amp; architect. Code MIT; content &amp; photos © Anouar Kherchouche.</p>
+          </div>
+          <p>Client work is described by sector only. <a href={SITE.links.repo} className="text-ink underline underline-offset-4">Source of this site</a></p>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

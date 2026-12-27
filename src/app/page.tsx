@@ -3,6 +3,7 @@ import { ProductWall } from "@/components/ProductWall";
 import { ScopeAgent } from "@/components/ScopeAgent";
 import { Contact, Credentials, Faq, Process, Services, TrackRecord } from "@/components/Sections";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Story } from "@/components/Story";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <SiteHeader />
       <main id="main" className="flex-1">
         <Hero />
+        <Story />
         <ProductWall />
         <ScopeAgent />
         <Services />

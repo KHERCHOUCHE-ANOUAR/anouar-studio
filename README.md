@@ -2,7 +2,7 @@
 
 # anouar.studio
 
-**I build AI agents that do real work.**
+**AI agents that finish the job.**
 
 The studio site of Dr. Anouar Kherchouche (AI engineer & architect): a wall of open-source agentic
 products, and a **"Scope my project" agent** that turns a few lines of text into an architecture,

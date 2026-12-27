@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Instrument_Sans, Newsreader } from "next/font/google";
 import { SITE } from "@/data/site";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const serif = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], axes: ["opsz"] });
+const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Anouar Kherchouche — I build AI agents that do real work",
+    default: "Anouar Kherchouche — AI agents that finish the job",
     template: "%s · Anouar Kherchouche",
   },
   description: SITE.description,
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: SITE.shortName,
-    title: "I build AI agents that do real work — Dr. Anouar Kherchouche",
+    title: "AI agents that finish the job — Dr. Anouar Kherchouche",
     description: SITE.description,
   },
-  twitter: { card: "summary_large_image", title: "I build AI agents that do real work", description: SITE.description },
+  twitter: { card: "summary_large_image", title: "AI agents that finish the job", description: SITE.description },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#fff8ee" };
+export const viewport: Viewport = { themeColor: "#f6d9c6" };
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -44,7 +44,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream">
           Skip to content

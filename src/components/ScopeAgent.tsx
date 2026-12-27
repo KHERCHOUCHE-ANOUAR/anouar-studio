@@ -100,18 +100,16 @@ export function ScopeAgent() {
   }
 
   return (
-    <section id="scope" aria-labelledby="scope-title" className="bg-paper py-24 sm:py-32">
+    <section id="scope" aria-labelledby="scope-title" className="py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="eyebrow text-muted">Interactive · a real agent, not a contact form</p>
-            <h2 id="scope-title" className="display mt-4 text-6xl sm:text-8xl">
-              Scope your project <span className="mark">in a minute.</span>
-            </h2>
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_1fr]">
+          <p className="pill h-fit w-fit">Try an agent</p>
+          <div>
+            <h2 id="scope-title" className="display max-w-4xl text-5xl sm:text-7xl">Scope your project in a minute.</h2>
+            <p className="mt-6 max-w-2xl text-lg text-muted">
+              Describe what you need in plain words. You get an architecture, a phased plan, the risks I would watch and an indicative estimate, computed from the same pricing table I quote from.
+            </p>
           </div>
-          <p className="text-lg text-ink/75 lg:col-span-5">
-            Describe what you need in plain words. You get an architecture, a phased plan, the risks I would watch and an indicative estimate — computed from the same pricing table I quote from.
-          </p>
         </div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-12">

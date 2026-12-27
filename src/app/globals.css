@@ -2,24 +2,25 @@
 
 /* Studio design tokens — shared with every product (see mawid/apps/web/src/app/globals.css). */
 @theme {
-  --color-cream: #fff8ee;
-  --color-paper: #fffcf6;
-  --color-ink: #15110f;
-  --color-muted: #5b544e;
-  --color-line: #e8dfd2;
-  --color-forest: #0f3d33;
-  --color-mint: #9ee6c9;
-  --color-lime: #d9f26b;
-  --color-lilac: #cdbdf8;
-  --color-blush: #f9c6dd;
-  --color-sky: #b9dcfb;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-display);
+  --color-cream: #f3f4f6;
+  --color-paper: #ffffff;
+  --color-ink: #14151c;
+  --color-muted: #555966;
+  --color-line: #e0e2e8;
+  --color-forest: #1c2a4a;
+  --color-mint: #bfe6dc;
+  --color-lime: #ffd4a3;
+  --color-lilac: #d6cff7;
+  --color-blush: #fbd0d8;
+  --color-sky: #c6dcfa;
+  --color-mist: #f6d9c6;
+  --font-sans: var(--font-instrument);
+  --font-display: var(--font-newsreader);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -34,16 +35,17 @@ body {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+  text-wrap: balance;
 }
 
 /* Editorial label: small caps-ish mono eyebrow. */
 .eyebrow {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -57,23 +59,45 @@ body {
   outline-color: var(--color-lime);
 }
 
-/* Highlighter stroke under a word. */
-.mark {
-  background-image: linear-gradient(transparent 66%, var(--color-lime) 66%, var(--color-lime) 90%, transparent 90%);
-  padding: 0 0.06em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+/* Section label in an outline. */
+.pill {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  font: 400 0.75rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
+
+/* Vertical rule with a cap at each end. */
+.capped {
+  background:
+    linear-gradient(color-mix(in srgb, currentColor 45%, transparent) 0 0) 0 0 / 5px 2.25rem no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 45%, transparent) 0 0) 0 100% / 5px 2.25rem no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 22%, transparent) 0 0) 2px 0 / 1px 100% no-repeat;
+}
+
+/* Out-of-focus colour, one mix per product. Always light enough for ink. */
+.field {
+  background:
+    radial-gradient(60% 70% at 12% 18%, var(--a), transparent 72%),
+    radial-gradient(55% 65% at 88% 30%, var(--b), transparent 72%),
+    radial-gradient(70% 60% at 50% 105%, var(--c), transparent 75%),
+    var(--d);
+}
+.field-mawid { --a: #6fb7b4; --b: #ff9d63; --c: #ffc48f; --d: #cfd9cf; }
+.field-waraq { --a: #7da4f2; --b: #a9d3f7; --c: #f0b9a4; --d: #c3cff2; }
+.field-maarifa { --a: #b79af0; --b: #f2a3b6; --c: #8fb0f0; --d: #dccbf0; }
+.field-tasdiq { --a: #7cc48a; --b: #e9dc6a; --c: #8fd0c4; --d: #cfe2b4; }
+.field-raya { --a: #ff8d68; --b: #f49ac0; --c: #ffcb70; --d: #fbc0ae; }
+.field-playbook { --a: #c8ccd8; --b: #ffd4a3; --c: #b9c6e8; --d: #dfe2ea; }
 
 /* ---------- motion (all of it disappears under prefers-reduced-motion) ---------- */
 @keyframes rise {
   from { opacity: 0; transform: translateY(0.35em); }
   to { opacity: 1; transform: none; }
 }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
+@keyframes sharpen { from { opacity: 0.2; filter: blur(6px); } }
 @keyframes reveal {
   from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: none; }
@@ -82,8 +106,6 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .marquee { animation: marquee 40s linear infinite; }
-  .marquee:hover { animation-play-state: paused; }
   .dot { animation: blink 1.2s infinite both; }
   .dot:nth-child(2) { animation-delay: 0.2s; }
   .dot:nth-child(3) { animation-delay: 0.4s; }
@@ -94,6 +116,13 @@ body {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
+    }
+    .sharpen { view-timeline: --sharpen block; }
+    .sharpen .w {
+      display: inline-block;
+      animation: sharpen linear both;
+      animation-timeline: --sharpen;
+      animation-range: cover calc(18% + var(--i) * 28%) cover calc(28% + var(--i) * 28%);
     }
   }
 

@@ -1,99 +1,63 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { PRODUCTS } from "@/data/products";
 
-const STATS = [
-  { value: "PhD", label: "in artificial intelligence" },
-  { value: "5+", label: "years shipping AI in regulated industries" },
-  { value: "6", label: "agentic products, built and tested" },
-  { value: "4", label: "peer-reviewed publications" },
-];
+const STAGE = PRODUCTS.filter((p) => p.screenshot);
 
-const TICKER = ["Agentic systems", "RAG & knowledge assistants", "Document intelligence", "Multi-agent orchestration", "LLMOps on Azure", "Evaluation & guardrails", "Computer vision", "Claude Code & Copilot"];
-
-const SHOTS = [
-  { slug: "raya", cls: "left-0 top-12 w-[62%] -rotate-3" },
-  { slug: "waraq", cls: "right-0 top-0 w-[62%] rotate-2" },
-  { slug: "mawid", cls: "left-[14%] top-[34%] w-[72%]" },
-];
-
-/** Three of the products, rising out of the ticker: the work is visible before the first scroll. */
-function Collage() {
-  return (
-    <a href="#products" aria-label="See the products" className="rise relative block aspect-[16/11] lg:col-span-7 lg:-mb-10" style={{ animationDelay: "440ms" }}>
-      {SHOTS.map(({ slug, cls }) => {
-        const p = PRODUCTS.find((x) => x.slug === slug);
-        if (!p?.screenshot) return null;
-        return (
-          <span key={slug} className={`absolute block overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_30px_60px_-30px_rgb(0_0_0/0.55)] ${cls}`}>
-            <Image src={p.screenshot} alt="" width={1440} height={900} priority sizes="(min-width: 1024px) 40vw, 70vw" className="h-auto w-full" />
-          </span>
-        );
-      })}
-    </a>
-  );
-}
-
+/** The first screen takes the colour of whichever product is on stage. */
 export function Hero() {
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches), 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setI((n) => (n + 1) % STAGE.length), 4500);
+    return () => clearInterval(id);
+  }, [playing]);
+
   return (
-    <>
-      <section id="top" aria-labelledby="hero-title" className="mx-auto max-w-7xl overflow-x-clip px-6 pt-10 sm:pt-12">
-        <div className="rise flex flex-wrap items-center justify-between gap-3 text-sm">
-          <p className="flex items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-1.5">
-            <span className="relative flex size-2.5" aria-hidden>
-              <span className="absolute inline-flex size-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
-            </span>
-            Dr. Anouar Kherchouche · AI engineer &amp; architect<span className="hidden sm:inline"> · taking new projects</span>
-          </p>
-          <p className="eyebrow hidden text-muted sm:block">Agentic AI studio · remote, worldwide</p>
-        </div>
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-mist">
+      {STAGE.map((p, n) => (
+        <span key={p.slug} aria-hidden className={`field field-${p.slug} absolute inset-0 -z-10 transition-opacity duration-[1400ms] ${n === i ? "opacity-100" : "opacity-0"}`} />
+      ))}
 
-        <h1 id="hero-title" className="display mt-8 text-[clamp(3rem,9.2vw,9rem)]">
-          <span className="rise block" style={{ animationDelay: "80ms" }}>I build AI agents</span>
-          <span className="rise block" style={{ animationDelay: "200ms" }}>
-            that do <span className="mark">real work.</span>
-          </span>
+      <div className="mx-auto max-w-7xl px-6 pt-32 text-center sm:pt-36">
+        <h1 id="hero-title" className="display mx-auto text-[clamp(3.5rem,10.4vw,9.75rem)]">
+          AI agents that <br className="hidden sm:block" />finish the job.
         </h1>
-
-        <div className="mt-10 grid gap-12 lg:grid-cols-12">
-          <div className="rise lg:col-span-5 lg:pb-16" style={{ animationDelay: "320ms" }}>
-            <p className="text-xl leading-relaxed text-ink/80 sm:text-2xl">
-              PhD in AI, 5+ years shipping AI in regulated industries — agentic systems, RAG, document intelligence and MLOps on Azure.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#scope" className="rounded-full bg-ink px-7 py-4 text-lg font-semibold text-cream transition-transform hover:-translate-y-0.5">
-                Scope your project <span aria-hidden>→</span>
-              </a>
-              <a href="#products" className="rounded-full border border-ink/20 bg-white px-7 py-4 text-lg font-semibold transition-colors hover:bg-ink/5">
-                See the products
-              </a>
-            </div>
-          </div>
-          <Collage />
+        <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed sm:text-xl">
+          I’m Dr. Anouar Kherchouche, AI engineer and architect. I design, build and ship agents for regulated industries, and these are five of mine.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+          <a href="#scope" className="rounded-full bg-ink px-7 py-4 font-medium text-white transition-opacity hover:opacity-85">Scope your project</a>
+          <a href="#products" className="border-b border-current pb-0.5 font-medium transition-opacity hover:opacity-70">See the products</a>
         </div>
-      </section>
+      </div>
 
-      <div className="relative z-10 overflow-hidden border-y border-ink bg-ink py-5 text-cream" aria-hidden>
-        <div className="marquee flex w-max gap-10 whitespace-nowrap">
-          {[...TICKER, ...TICKER].map((t, i) => (
-            <span key={i} className="display flex items-center gap-10 text-3xl">
-              {t}
-              <span className="text-lime">✺</span>
-            </span>
+      <div className="mx-auto mt-12 max-w-6xl px-3 sm:px-6">
+        <div className="flex items-center gap-2 overflow-x-auto px-3 pb-4 sm:justify-center" role="group" aria-label="Product on stage">
+          {STAGE.map((p, n) => (
+            <button key={p.slug} type="button" aria-pressed={n === i} onClick={() => { setPlaying(false); setI(n); }} className={`eyebrow shrink-0 rounded-full border px-4 py-2.5 transition-colors ${n === i ? "border-ink bg-ink text-white" : "border-ink/40 hover:border-ink"}`}>
+              {p.name}
+            </button>
           ))}
+          <button type="button" onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause the slideshow" : "Play the slideshow"} className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/40 hover:border-ink">
+            <svg viewBox="0 0 12 12" className="size-3" fill="currentColor" aria-hidden>{playing ? <path d="M2 1h3v10H2zM7 1h3v10H7z" /> : <path d="M2 1l9 5-9 5z" />}</svg>
+          </button>
         </div>
+        <a href="#products" aria-label={`${STAGE[i].name}, ${STAGE[i].category}: see the products`} className="relative block aspect-[16/10] overflow-hidden rounded-t-[1.25rem] bg-white shadow-[0_-10px_90px_-20px_rgb(20_20_30/0.45)] sm:aspect-[16/8] sm:rounded-t-[2rem]">
+          {STAGE.map((p, n) => (
+            <Image key={p.slug} src={p.screenshot!} alt="" fill priority={n === 0} sizes="(min-width: 1200px) 1150px, 100vw" className={`object-cover object-top transition-[opacity,transform,filter] duration-1000 ${n === i ? "opacity-100" : "scale-[1.03] opacity-0 blur-md"}`} />
+          ))}
+        </a>
       </div>
-
-      <div className="relative z-10 bg-cream">
-      <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-6 py-14 lg:grid-cols-4">
-        {STATS.map((s) => (
-          <div key={s.label} className="flex flex-col-reverse justify-end">
-            <dt className="mt-2 max-w-52 text-muted">{s.label}</dt>
-            <dd className="display text-6xl">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-      </div>
-    </>
+    </section>
   );
 }

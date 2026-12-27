@@ -1,17 +1,6 @@
 import Image from "next/image";
 import { PRODUCTS, type Product } from "@/data/products";
 
-/** The product's own first screen, sitting on its panel colour and cropped by the bottom edge. */
-function Screen({ p, sizes }: { p: Product; sizes: string }) {
-  return (
-    <div className={`overflow-hidden px-6 pt-6 sm:px-9 sm:pt-9 ${p.pastel}`}>
-      <div className="relative aspect-[16/9.4] overflow-hidden rounded-t-2xl bg-white shadow-[0_20px_50px_-20px_rgb(0_0_0/0.45)]">
-        {p.screenshot && <Image src={p.screenshot} alt={`${p.name}, first screen of the product`} fill sizes={sizes} className="shot object-cover object-top" />}
-      </div>
-    </div>
-  );
-}
-
 function Links({ p }: { p: Product }) {
   return (
     <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
@@ -33,35 +22,46 @@ function Links({ p }: { p: Product }) {
   );
 }
 
-function Meta({ p, big }: { p: Product; big?: boolean }) {
+function Meta({ p }: { p: Product }) {
   return (
     <>
-      <p className="eyebrow flex items-center gap-2 text-muted">
-        <span className="size-2 rounded-full" style={{ background: p.accent }} aria-hidden />
-        {p.category}
-      </p>
-      <h3 className={`display mt-3 ${big ? "text-5xl sm:text-6xl" : "text-4xl"}`}>
-        {p.name}
-        <span className="ml-3 align-middle font-sans text-sm font-normal tracking-normal text-muted">“{p.meaning}”</span>
-      </h3>
-      <p className={`mt-3 text-ink/75 ${big ? "max-w-xl text-lg" : "text-[15px]"}`}>{p.oneLiner}</p>
-      <ul className="mt-5 space-y-2 text-[15px]" aria-label={`${p.name} highlights`}>
-        {p.highlights.map((h) => (
-          <li key={h} className="flex gap-2.5">
-            <svg viewBox="0 0 16 16" className="mt-1 size-4 shrink-0" fill="none" stroke={p.accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 8.5l3.2 3.2L13 5" /></svg>
-            {h}
-          </li>
-        ))}
-      </ul>
+      <p className="pill w-fit">{p.category}</p>
+      <h3 className="display mt-6 text-6xl sm:text-7xl">{p.name}</h3>
+      <p className="mt-2 text-muted">Arabic for “{p.meaning}”</p>
+      <div className="capped mt-7 space-y-5 pl-7">
+        <p className="display text-[1.6rem] leading-[1.2]">{p.oneLiner}</p>
+        <ul className="space-y-1.5 text-[15px] text-muted" aria-label={`${p.name} highlights`}>
+          {p.highlights.map((h) => <li key={h}>{h}</li>)}
+        </ul>
+      </div>
     </>
   );
 }
 
-function PlaybookCard({ p }: { p: Product }) {
+/** One product per chapter: its real first screen on its own colour, then what it does. */
+function Chapter({ p, flip }: { p: Product; flip: boolean }) {
   return (
-    <article className="reveal lift grid gap-8 rounded-[2rem] bg-lime p-6 text-ink sm:p-8 lg:col-span-6 lg:grid-cols-2 lg:items-center">
+    <article className="grid items-center gap-x-14 gap-y-9 lg:grid-cols-12">
+      <div className={`lift field field-${p.slug} overflow-hidden rounded-[2rem] pl-6 pt-10 sm:pl-14 sm:pt-20 lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
+        <div className="relative aspect-[16/11] overflow-hidden rounded-tl-2xl bg-white shadow-[0_30px_70px_-25px_rgb(20_20_30/0.55)]">
+          {p.screenshot && <Image src={p.screenshot} alt={`${p.name}, first screen of the product`} fill sizes="(min-width: 1024px) 60vw, 100vw" className="shot object-cover object-left-top" />}
+        </div>
+      </div>
+      <div className="lg:col-span-5">
+        <Meta p={p} />
+        <Links p={p} />
+      </div>
+    </article>
+  );
+}
+
+function Playbook({ p }: { p: Product }) {
+  return (
+    <article className="field field-playbook grid gap-10 rounded-[2rem] p-7 sm:p-14 lg:grid-cols-2 lg:items-center">
       <div>
-        <Meta p={p} big />
+        <p className="pill w-fit">{p.category}</p>
+        <h3 className="display mt-6 text-5xl sm:text-6xl">{p.name}</h3>
+        <p className="mt-5 max-w-md text-lg">{p.oneLiner}</p>
         <Links p={p} />
       </div>
       <figure className="overflow-hidden rounded-2xl bg-ink font-mono text-[13px] leading-relaxed text-cream shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)]">
@@ -88,46 +88,21 @@ function PlaybookCard({ p }: { p: Product }) {
 }
 
 export function ProductWall() {
-  const [lead, ...rest] = PRODUCTS.filter((p) => p.slug !== "agentic-engineering-playbook");
+  const products = PRODUCTS.filter((p) => p.screenshot);
   const playbook = PRODUCTS.find((p) => p.slug === "agentic-engineering-playbook");
   return (
-    <section id="products" aria-labelledby="products-title" className="on-dark bg-ink py-24 text-cream sm:py-32">
+    <section id="products" aria-labelledby="products-title" className="bg-white py-24 sm:py-36">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <p className="eyebrow text-cream/60">The products</p>
-            <h2 id="products-title" className="display mt-4 text-6xl sm:text-8xl">
-              A studio, <br className="hidden sm:block" />
-              not a slide deck.
-            </h2>
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_1fr]">
+          <p className="pill h-fit w-fit">The products</p>
+          <div>
+            <h2 id="products-title" className="display max-w-4xl text-5xl sm:text-8xl">Five agents, five kinds of work.</h2>
+            <p className="mt-6 max-w-xl text-lg text-muted">Each one is a working system: an explicit state machine, an eval suite, tests, Docker and infrastructure as code. The same standards I bring to client work.</p>
           </div>
-          <p className="text-lg text-cream/70 lg:col-span-4">
-            Each product is a working system: an agent with an explicit state machine, an eval suite, tests, Docker and infrastructure as code. The same standards I bring to client work.
-          </p>
         </div>
-
-        <div className="mt-16 grid gap-5 lg:grid-cols-6">
-          {lead && (
-            <article className="reveal lift grid overflow-hidden rounded-[2rem] bg-paper text-ink lg:col-span-6 lg:grid-cols-12">
-              <div className={`flex flex-col justify-end lg:col-span-7 ${lead.pastel}`}><Screen p={lead} sizes="(min-width: 1024px) 55vw, 100vw" /></div>
-              <div className="p-6 sm:p-9 lg:col-span-5 lg:self-center">
-                <Meta p={lead} big />
-                <Links p={lead} />
-              </div>
-            </article>
-          )}
-          {rest.map((p) => (
-            <article key={p.slug} className="reveal lift flex flex-col overflow-hidden rounded-[2rem] bg-paper text-ink lg:col-span-3">
-              <Screen p={p} sizes="(min-width: 1024px) 45vw, 100vw" />
-              <div className="flex flex-1 flex-col p-6 sm:p-9">
-                <Meta p={p} />
-                <div className="mt-auto">
-                  <Links p={p} />
-                </div>
-              </div>
-            </article>
-          ))}
-          {playbook && <PlaybookCard p={playbook} />}
+        <div className="mt-20 space-y-24 sm:mt-28 sm:space-y-36">
+          {products.map((p, i) => <Chapter key={p.slug} p={p} flip={i % 2 === 1} />)}
+          {playbook && <Playbook p={playbook} />}
         </div>
       </div>
     </section>
