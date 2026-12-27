@@ -42,8 +42,11 @@ jobs:
         run: |
           pnpm start &
           npx --yes wait-on@8 -t 60000 http://localhost:3105
-      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: mkdir -p artifacts && node scripts/screenshots.mjs artifacts
+      - name: Install Playwright outside the pnpm workspace
+        run: |
+          mkdir -p /tmp/pw && cp scripts/screenshots.mjs /tmp/pw/
+          cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 && npx playwright install --with-deps chromium
+      - run: mkdir -p artifacts && node /tmp/pw/screenshots.mjs "$GITHUB_WORKSPACE/artifacts"
       - uses: actions/upload-artifact@v4
         with: { name: screenshots, path: artifacts }
 
