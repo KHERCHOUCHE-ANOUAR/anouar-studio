@@ -1,7 +1,7 @@
 import { CordStage } from "@/components/CordStage";
 import { Chapter, Drawing } from "@/components/Scene";
 import { ScopeTool } from "@/components/ScopeTool";
-import { Contact, Faq, Hero, Process, Services, TrackRecord } from "@/components/Sections";
+import { ClientWork, Contact, Faq, Hero, Process, Services } from "@/components/Sections";
 import { Story } from "@/components/Story";
 import { PRODUCTS } from "@/data/products";
 
@@ -17,7 +17,7 @@ export default function Home() {
           <Story key={p.slug} product={p} index={i} />
         ))}
       </div>
-      <TrackRecord />
+      <ClientWork />
       <Process />
       <Chapter id="scope" labelledBy="scope-title" bend={0}>
         <div className="wrap relative z-2 pt-[10vh] pb-[22vh]">

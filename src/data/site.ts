@@ -2,11 +2,11 @@
 export const SITE = {
   shortName: "anouar.studio",
   owner: "Anouar Kherchouche",
-  role: "AI and machine-learning engineer",
-  title: "Anouar Kherchouche, AI and machine-learning engineer",
+  role: "Senior AI/ML Architect",
+  title: "Anouar Kherchouche, Senior AI/ML Architect",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://anouar-studio.vercel.app",
   description:
-    "Anouar Kherchouche turns messy, real-world work into software that runs in production: document intelligence, search and language models, computer vision, model training, cloud and full products.",
+    "Senior AI/ML Architect with a PhD in artificial intelligence and more than five years' experience. Anouar Kherchouche designs AI systems and the cloud infrastructure they run on: document intelligence, search and computer vision, from idea to production.",
   /** Direct contact, shown on the site on purpose. */
   contact: {
     phone: "+33 7 49 35 68 58",

@@ -24,7 +24,7 @@ const desk = await browser.newPage({ viewport: { width: 1440, height: 900 }, dev
 await desk.goto(base, { waitUntil: "load" });
 await desk.waitForTimeout(2000);
 await shot(desk, "01-hero");
-for (const [name, id] of [["02-story", "waraq"], ["03-in-use", "maarifa-in-use"], ["04-client-work", "track-record"], ["05-process", "process"]]) {
+for (const [name, id] of [["02-story", "waraq"], ["03-in-use", "maarifa-in-use"], ["04-client-work", "case-records"], ["05-process", "process"]]) {
   await show(desk, id);
   await shot(desk, name);
 }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Host_Grotesk } from "next/font/google";
-import { SERVICES } from "@/data/content";
+import { CREDENTIALS, SERVICES } from "@/data/content";
 import { scene } from "@/data/scenes";
 import { SITE } from "@/data/site";
 import "./globals.css";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.shortName,
   authors: [{ name: SITE.owner, url: SITE.links.github }],
-  keywords: ["AI engineer", "machine learning engineer", "document intelligence", "RAG", "computer vision", "MLOps", "Azure", "full-stack AI products", "freelance"],
+  keywords: ["Senior AI architect", "machine learning architect", "document intelligence", "RAG", "computer vision", "MLOps", "Azure", "cloud infrastructure", "virtual networks", "Terraform", "Kubernetes", "full-stack AI products", "freelance"],
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: "/", siteName: SITE.shortName, title: SITE.title, description: SITE.description },
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
@@ -27,6 +27,7 @@ const personJsonLd = {
   "@type": "Person",
   name: SITE.owner,
   jobTitle: SITE.role,
+  hasCredential: [CREDENTIALS.degree, ...CREDENTIALS.certifications].map((name) => ({ "@type": "EducationalOccupationalCredential", name })),
   knowsAbout: SERVICES.map((s) => s.what),
   url: SITE.url,
   sameAs: [SITE.links.github, SITE.links.linkedin],

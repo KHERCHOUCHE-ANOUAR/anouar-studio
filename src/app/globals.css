@@ -130,9 +130,11 @@ body {
   .story { padding-block: 0; }
   .story .drawing { position: sticky; top: 8svh; height: 84svh; max-height: none; }
   .story .copy { padding-block: 34svh 40svh; justify-self: center; }
+  .case-story .copy { padding-block: 24svh 26svh; }
   .in-use { grid-template-columns: 1.55fr 1fr; gap: 5vw; }
   .in-use-right { grid-template-columns: 1fr 1.55fr; }
-  .hero-drawing { position: absolute; inset: 5svh 14vw 27svh 14vw; margin: 0; }
+  /* The knot ends where the introduction begins, on short and narrow screens too. */
+  .hero-drawing { position: absolute; inset: 5svh 17vw max(33svh, 20rem) 11vw; min-height: 0; margin: 0; }
   .contact-drawing { position: absolute; top: 7svh; right: 2vw; width: 42vw; height: 56svh; margin: 0; }
   .record-drawing { right: 3vw; width: 11vw; }
   .process { display: block; margin-left: 0; }
@@ -140,6 +142,10 @@ body {
   .process-steps { grid-template-columns: repeat(4, 1fr); }
   .process-steps > li { justify-content: flex-start; min-height: 0; }
   #track-record { --drift: 4.5vw; }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .hero-drawing { bottom: max(33svh, 25rem); }
 }
 
 /* ---------- the product in use, inside a loop of the cord ---------- */

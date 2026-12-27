@@ -4,7 +4,7 @@
 
 **Bring me the knot.**
 
-The site of Anouar Kherchouche, AI and machine-learning engineer. One braided cord runs through the
+The site of Anouar Kherchouche, Senior AI/ML Architect with a PhD in artificial intelligence. One braided cord runs through the
 whole page: it starts as a knot you can pull, draws each product as you scroll, loops around real
 close-ups of it in use, comes undone step by step, and ends as a telephone.
 
@@ -75,7 +75,7 @@ need + optional chips (industry, data sources, languages, timeline, budget)
 | Drawings and colours per scene | `src/data/scenes.ts`, then redraw the stills |
 | Pricing table | `src/data/pricing.ts` |
 | Phone, email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
-| Range, client work, certifications, process, FAQ | `src/data/content.ts` |
+| Range, client stories, certifications, process, FAQ | `src/data/content.ts` |
 
 Track record uses **sector descriptors only** — no client or employer names, by design.
 

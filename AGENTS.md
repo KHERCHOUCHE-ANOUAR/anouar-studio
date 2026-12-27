@@ -28,15 +28,17 @@ facts is rejected and replaced by the template.
 - `pnpm screenshots` with the site running (needs `playwright@1` installed).
 
 ## Conventions
-- **No client or employer names anywhere.** Sector descriptors only. Only real, reported numbers.
+- **No client or employer names anywhere** (code, file names, commits included). Sector descriptors only. Say what each
+  story was (in production, prototype, design only) and credit the team. Examples shown with them are invented. Only real, reported numbers.
 - Contact is direct: the phone number and personal email in `site.ts`, shown at the owner's request. No other
-  personal details, no work email, no marketplace links, no academic titles.
+  personal details, no work email, no marketplace links.
 - Provider via `STUDIO_LLM_PROVIDER` = `mock` (default) | `anthropic` | `openai`. The site, tests and
   CI must work with zero keys. Keys are server-only — never `NEXT_PUBLIC_*`.
 - Design: no boxes, cards, pills or grids of tiles. Separate with space, colour, scale and the cord. One font
   (Host Grotesk), few sizes, two tones. Layers: colour (0) < cord (1) < words (2). A chapter must never create a
   stacking context. All motion must respect `prefers-reduced-motion`; the still drawings cover that and missing WebGL.
-- Positioning: AI and machine-learning engineer with a wide range. "Agent" is one skill among others, never the
+- Positioning: Senior AI/ML Architect with a PhD in artificial intelligence and a wide range. The PhD is a fact in a
+  sentence, never the headline and never "Dr.". "Agent" is one skill among others, never the
   headline, title or role.
 - Accessibility: one `h1`, semantic sections with `aria-labelledby`, visible focus, alt text.
 - Commit style: Conventional Commits.

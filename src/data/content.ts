@@ -10,18 +10,96 @@ export const SERVICES = [
   { verb: "See", what: "Computer vision", body: "Defects, equipment and power lines, found in photos and 3D scans." },
   { verb: "Learn", what: "Machine learning", body: "Models trained and fine-tuned on your data, then measured before anyone relies on them." },
   { verb: "Act", what: "Automation and agents", body: "Software that takes the next step by itself, and knows when to ask a person." },
-  { verb: "Run", what: "Cloud and MLOps", body: "Azure architecture, infrastructure as code, monitoring, and a plan for the night something breaks." },
+  { verb: "Host", what: "Cloud infrastructure", body: "Azure architecture, virtual networks, private networking, Kubernetes, and infrastructure as code with Terraform." },
+  { verb: "Run", what: "MLOps and reliability", body: "Deployment pipelines with approval steps, managed identities and secrets, monitoring, and a plan for the night something breaks." },
   { verb: "Ship", what: "Whole products", body: "Screens, API, database, tests and release. From first sketch to production." },
 ] as const;
 
-export interface Case {
+/** A client story. The examples set as type on the page are invented. */
+export interface ClientCase {
+  id: "case-documents" | "case-records" | "case-inspection" | "case-testimony" | "case-incidents" | "case-inboxes";
+  sector: string;
+  /** What this was, so nobody has to guess: in production, prototype, design only… */
+  status: string;
+  title: string;
+  body: string[];
+  skills: string;
+}
+
+export const CASES: ClientCase[] = [
+  {
+    id: "case-documents",
+    sector: "Engineering",
+    status: "in production",
+    title: "Every answer shows its page.",
+    body: [
+      "Engineers at a large company needed answers from a very large document base without opening files one by one. I was the main backend developer of an assistant that answers in plain language, links each answer to its source page, and checks the reader's permissions on every search. I also set up its first build and deployment pipelines. The team released it to production.",
+      "I also built what makes it safe to rely on: a test suite that replays conversations after a change and flags answers that got worse, a security review with limits per user, and a load test. The load test traced slow replies to the processor of a single server, not the AI model. The team then added automatic scaling, and I measured the gain.",
+    ],
+    skills: "Python, FastAPI, Azure Functions, Azure AI Search, Entra ID, API Management, answer testing, load testing",
+  },
+  {
+    id: "case-records",
+    sector: "Product data",
+    status: "team project",
+    title: "Nothing changes until an expert says yes.",
+    body: [
+      "Experts were keeping a large, versioned product catalogue by hand, and one wrong edit travels far. I worked on the system that lets them ask for a change in plain words, see exactly what it would alter, then approve it or roll it back. Every step is recorded. I also contributed to its infrastructure code, across three environments.",
+    ],
+    skills: "Python APIs, PostgreSQL, LangGraph, human approval, Azure, Terraform, Terragrunt, staged releases",
+  },
+  {
+    id: "case-inspection",
+    sector: "Energy",
+    status: "independent check",
+    title: "Three systems. One you could trust.",
+    body: [
+      "A grid operator had several computer-vision systems for inspecting power lines and no independent measure of any of them. I re-ran them, checked the reported results, found why they failed, and said which one was worth taking further.",
+    ],
+    skills: "Computer vision, 3D point clouds, evaluation, root-cause analysis, Azure ML",
+  },
+  {
+    id: "case-testimony",
+    sector: "Law",
+    status: "prototype",
+    title: "I spent as long attacking it as building it.",
+    body: [
+      "Lawyers search hundreds of pages of testimony for the few lines that matter. I built a prototype that finds them and cites the page and line, then more than 160 tests to break it: reworded questions, decoys, invented facts, and questions with no answer at all.",
+    ],
+    skills: "Document parsing, semantic search, adversarial testing, automatic grading",
+  },
+  {
+    id: "case-incidents",
+    sector: "Operations",
+    status: "benchmark and design, not built",
+    title: "It investigates. It never touches anything.",
+    body: [
+      "When a link between two business systems fails, someone starts the same investigation again, by hand. I compared the main AI tools for incident response, then designed an assistant for the team on call. On paper, it gathers errors, logs and code, proposes a probable cause with its evidence, and says who to warn.",
+      "It would only ever read. It would reuse past analyses to control cost, and learn only from answers an engineer has validated.",
+    ],
+    skills: "Reliability engineering, architecture, evaluation, security, cost control",
+  },
+  {
+    id: "case-inboxes",
+    sector: "Logistics",
+    status: "contributor",
+    title: "Months of email. One report.",
+    body: [
+      "The story of a large group's projects was buried in several shared inboxes. I contributed to a tool that groups messages by subject, lets people merge or rename the groups, and writes the report in Word or Excel.",
+    ],
+    skills: "Text clustering, embeddings, asynchronous processing, Azure",
+  },
+];
+
+/** Shorter client stories: what came in, what came out. */
+export interface ShortCase {
   sector: string;
   input: string;
   output: string;
   how: string;
 }
 
-export const TRACK_RECORD: Case[] = [
+export const TRACK_RECORD: ShortCase[] = [
   {
     sector: "Aerospace",
     input: "1.2 TB of maintenance manuals",
@@ -35,38 +113,16 @@ export const TRACK_RECORD: Case[] = [
     how: "Image classifier with 96% recall on severe cases, and medical search checked by experts.",
   },
   {
-    sector: "Energy",
-    input: "Three vision systems nobody had measured",
-    output: "a clear verdict on which one to trust",
-    how: "Aerial photos and 3D scans of power lines, re-tested from scratch, with the root cause of every failure.",
-  },
-  {
-    sector: "Law",
-    input: "Hundreds of pages of testimony",
-    output: "the passages that matter, grouped by theme",
-    how: "More than 160 adversarial tests, because the output has to stand up as evidence.",
-  },
-  {
     sector: "Aerospace",
     input: "Photos and forms for each defect",
     output: "a file that took 60 to 70% less time in tests",
     how: "Defect detection, handwriting recognition and document understanding, built with the technicians.",
   },
-  {
-    sector: "Logistics",
-    input: "Many shared inboxes",
-    output: "the activity report, already written",
-    how: "Emails grouped by topic, then finished Word and Excel files.",
-  },
-  {
-    sector: "Product data",
-    input: "Records updated by hand",
-    output: "changes proposed by software, approved by people",
-    how: "Typed APIs, an audit trail, and approval gates before every release.",
-  },
 ];
 
 export const CREDENTIALS = {
+  degree: "PhD in artificial intelligence",
+  years: "more than five years",
   certifications: ["Azure AI Engineer (AI-102)", "Azure Data Scientist (DP-100)", "Azure Fundamentals (AZ-900)"],
   languages: ["French", "English", "Arabic"],
 };
