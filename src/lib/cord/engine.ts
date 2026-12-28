@@ -303,5 +303,5 @@ export function createCord(canvas: HTMLCanvasElement, count: number) {
     gl!.clear(gl!.COLOR_BUFFER_BIT);
   }
 
-  return { step, draw, nearest, shift, clear, hand, dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { pos, step, draw, nearest, shift, clear, hand, dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 }
