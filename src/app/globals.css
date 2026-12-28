@@ -65,8 +65,8 @@ body {
   letter-spacing: -0.025em;
 }
 .soft { color: color-mix(in oklab, currentColor var(--soft, 72%), transparent); }
-[data-scene="mawid"], [data-scene="tasdiq"] { --soft: 82%; }
-[data-scene="raya"], [data-scene="top"] { --soft: 92%; }
+.stage { --soft: 84%; }
+.stage-in[data-text="light"], [data-spot="top"] { --soft: 92%; }
 .arrow { color: #d63a0c; }
 
 /* ---------- links are drawn with the cord ---------- */
@@ -96,7 +96,7 @@ body {
 @media (min-width: 900px) { .wrap { width: min(100% - 7vw, 100rem); } }
 .copy { position: relative; z-index: 2; max-width: 33rem; }
 
-/* The cord draws inside these. `--tw/--th` (wide) and `--fw/--fh` (phone) are the drawing's own size. */
+/* The cord draws inside these. Nothing around them may create a stacking context above the canvas. `--tw/--th` (wide) and `--fw/--fh` (phone) are the drawing's own size. */
 .drawing { --w: var(--fw); --h: var(--fh); container-type: size; position: relative; touch-action: pan-y pinch-zoom; }
 /* Tails may leave through the sides, but not into the next chapter. */
 .stills { position: absolute; inset: -8svh -100vw; overflow: clip; pointer-events: none; }
@@ -111,55 +111,132 @@ body {
 .needs-cord { visibility: hidden; }
 [data-cord-on] .needs-cord { visibility: visible; }
 
-.story .drawing { height: 46svh; }
-.in-use .drawing { height: 76vw; max-height: 60svh; }
-.story { padding-block: 9svh 15svh; }
-.story .copy { padding-top: 2.75rem; }
 .hero-drawing { flex: 1 1 0; min-height: 40svh; margin: 1rem -0.5rem 1.5rem; }
-.contact-drawing { height: 42svh; margin-bottom: 3rem; }
-.record-drawing { position: absolute; top: 0; bottom: 0; right: -1.1rem; width: 3.6rem; }
-.record-drawing > * { position: sticky; top: 0; height: 100svh; }
-.process { display: grid; grid-template-columns: 7.6rem 1fr; gap: 1rem; margin-left: -0.75rem; }
-.process-steps { display: grid; grid-auto-rows: 1fr; }
-.process-steps > li { display: flex; flex-direction: column; justify-content: center; min-height: 14rem; }
-#track-record { --drift: 0rem; }
-
+.contact-drawing { height: 40svh; margin-bottom: 2.5rem; }
 @media (min-width: 900px) {
   .drawing { --w: var(--tw); --h: var(--th); }
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 7vw; }
-  .story { padding-block: 0; }
-  .story .drawing { position: sticky; top: 8svh; height: 84svh; max-height: none; }
-  .story .copy { padding-block: 34svh 40svh; justify-self: center; }
-  .case-story .copy { padding-block: 24svh 26svh; }
-  .in-use { grid-template-columns: 1.55fr 1fr; gap: 5vw; }
-  .in-use-right { grid-template-columns: 1fr 1.55fr; }
   /* The knot ends where the introduction begins, on short and narrow screens too. */
   .hero-drawing { position: absolute; inset: 5svh 17vw max(33svh, 20rem) 11vw; min-height: 0; margin: 0; }
-  .contact-drawing { position: absolute; top: 7svh; right: 2vw; width: 42vw; height: 56svh; margin: 0; }
-  .record-drawing { right: 3vw; width: 11vw; }
-  .process { display: block; margin-left: 0; }
-  .process-drawing { height: 46svh; margin-inline: -1vw; }
-  .process-steps { grid-template-columns: repeat(4, 1fr); }
-  .process-steps > li { justify-content: flex-start; min-height: 0; }
-  #track-record { --drift: 4.5vw; }
+  .contact-drawing { position: absolute; top: 5svh; right: 2vw; width: 42vw; height: 54svh; margin: 0; }
 }
-
 @media (min-width: 900px) and (max-width: 1199px) {
   .hero-drawing { bottom: max(33svh, 25rem); }
 }
 
-/* ---------- the product in use, inside a loop of the cord ---------- */
-.shots { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 4 / 3; width: calc(3 * min(100cqw / var(--w), 100cqh / var(--h))); }
-.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.05; transition: opacity 0.5s, scale 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.shot[data-on] { opacity: 1; scale: 1; }
-.feature { display: block; cursor: pointer; text-align: left; opacity: 0.72; transition: opacity 0.3s; padding-block: 0.6rem; }
-[data-scene="raya"] .feature, [data-scene="mawid"] .feature { opacity: 0.88; }
-.feature:hover, .feature[aria-pressed="true"] { opacity: 1; }
-.feature[aria-pressed="true"] .detail { text-decoration: underline 0.09em; text-underline-offset: 0.2em; }
+/* ---------- the stage: five products, one cord, films inside its outline ---------- */
+.stage-in { position: relative; display: flex; flex-direction: column; padding-block: 2.25rem calc(7vw + 2rem); transition: color 0.35s 0.2s; }
+.stage-copy, .stage-foot { display: contents; }
+.stage-copy > *, .stage-foot > * { position: relative; z-index: 2; }
+.stage-title { order: 1; }
+@media (max-width: 899px) { .stage-title .soft { display: none; } }
+.stage-drawing { order: 2; height: 82vw; max-height: 52svh; margin: max(1.9rem, 7vw) -0.9rem 0; }
+.stage-names { order: 3; margin-top: 1rem; }
+.stage-film { order: 5; margin-top: 0.4rem; }
+.stage-arrows { order: 4; display: flex; justify-content: space-between; margin-top: 0.5rem; }
+.stage-panels { order: 6; margin-top: 1.5rem; }
+
+.stage-touch { position: absolute; inset: 0; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.stage-touch:active { cursor: grabbing; }
+/* 1.14: FILM_BLEED in curves.ts. The film is a little larger than the outline. */
+.films { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(1.14 * var(--w) * min(100cqw / var(--w), 100cqh / var(--h))); aspect-ratio: var(--w) / var(--h); }
+.film { position: absolute; inset: 0; clip-path: var(--clip-flat); }
+.film img, .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film video { opacity: 0; }
+.film video[data-ready] { opacity: 1; }
+[data-cord-on] .film { clip-path: none; }
+
+.stage-names { display: flex; justify-content: space-between; margin-inline: -0.05em; font-size: min(5.75vw, 6.4rem); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
+.stage-names button { cursor: pointer; padding-block: 0.32em 0.2em; opacity: 0.66; background: linear-gradient(currentColor 0 0) 0 100% / 0% 0.07em no-repeat; transition: opacity 0.3s, background-size 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.stage-names button:hover { opacity: 1; }
+.stage-names button[aria-selected="true"] { opacity: 1; background-size: 100% 0.07em; }
+.stage-arrows button { cursor: pointer; padding: 0.7rem 0.4rem; margin-inline: -0.4rem; }
+.stage-arrows svg { width: 3.6rem; transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.stage-arrows button:hover svg { translate: 0.35rem; }
+.stage-arrows button:first-child:hover svg { translate: -0.35rem; }
+
+.stage-panels { display: grid; }
+.stage-panel { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s; }
+.stage-panel > * { translate: 0 1.1rem; }
+.stage-panel[data-on] { visibility: visible; opacity: 1; transition: opacity 0.5s 0.25s, visibility 0s 0.2s; }
+.stage-panel[data-on] > * { translate: 0; transition: translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s; }
+.stage-panel[data-on] > :nth-child(3) { transition-delay: 0.31s; }
+.stage-panel[data-on] > :nth-child(n + 4) { transition-delay: 0.37s; }
+
+@media (min-width: 900px) {
+  .stage-in { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 0.54fr) minmax(0, 1fr); column-gap: 3vw; min-height: max(112svh, 45rem); padding-block: 4.5svh calc(7vw + 1.2rem); }
+  .stage-copy { display: flex; flex-direction: column; grid-area: 1 / 1; }
+  .stage-panels { margin-block: auto; }
+  .stage-drawing { grid-area: 1 / 2; height: auto; max-height: none; margin: 0 -2vw 0 0; }
+  .stage-foot { display: grid; grid-area: 2 / 1 / auto / span 2; grid-template-columns: 1fr auto; align-items: center; }
+  .stage-film, .stage-arrows { order: 0; margin: 0; }
+  .stage-arrows { gap: 1.4rem; }
+  .stage-names { grid-column: span 2; order: 6; margin-top: 0; }
+}
+
+/* ---------- eight loops, eight services ---------- */
+.eight { position: relative; padding-bottom: calc(7vw + 1.5rem); }
+.eight-drawing { position: absolute; inset: 0 -0.75rem calc(7vw + 1.5rem) auto; width: 4.6rem; }
+.eight-list { position: relative; z-index: 2; display: grid; grid-auto-rows: 1fr; padding-right: 4.9rem; }
+.eight-list > li { display: flex; flex-direction: column; justify-content: center; padding-block: 0.45rem; line-height: 1.38; }
+.eight-what { margin-top: 0.3rem; font-weight: 500; }
+@media (min-width: 900px) {
+  .eight { padding-bottom: calc(7vw + 1rem); }
+  .eight-drawing { position: relative; inset: auto; width: auto; aspect-ratio: 10 / 1.5; margin-top: -2.5vw; }
+  .eight-list { grid-template-columns: repeat(4, 1fr); grid-auto-rows: auto; gap: 2rem 0; margin-top: 2.2rem; padding: 0; }
+  .eight-list > li { justify-content: flex-start; padding: 0 1.4rem 0 0; }
+}
+@media (min-width: 1200px) {
+  .eight-list { grid-template-columns: repeat(8, 1fr); font-size: 1rem; line-height: 1.4; }
+  .eight-what { min-height: 2.8em; }
+}
+
+/* ---------- client stories: an index, one open at a time ---------- */
+.clients { position: relative; padding-block: 5vh calc(7vw + 4vh); }
+.clients-intro, .index-row, .index-story, .figures, .credentials { position: relative; z-index: 2; }
+.clients-intro { max-width: 40rem; text-wrap: balance; }
+.index { margin-top: 2rem; }
+.index-row { display: block; width: 100%; cursor: pointer; padding-block: 0.7rem; text-align: left; }
+.index-row .verb { display: block; line-height: 1.04; opacity: 0.62; text-decoration: underline transparent 0.06em; text-underline-offset: 0.16em; transition: opacity 0.3s, text-decoration-color 0.4s; }
+.index-row:hover .verb, [data-on] > h3 .verb { opacity: 1; }
+[data-on] > h3 .verb { text-decoration-color: currentColor; }
+.index-meta { display: block; margin-top: 0.3rem; }
+.index-drawing { height: 34svh; margin-block: 0.5rem 0.75rem; }
+.index-story { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s, visibility 0s 0.55s; }
+.index-story > div { overflow: hidden; max-width: 38rem; }
+[data-on] > .index-story { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s 0.15s, visibility 0s; }
+[data-on] > .index-story p:last-child { padding-bottom: 1.1rem; }
+.figures { display: grid; gap: 2rem 4vw; margin-top: 3.5rem; }
+.credentials { margin-top: 2.75rem; max-width: 46rem; }
+@media (min-width: 900px) {
+  .index { width: 56%; margin-top: 2.6rem; }
+  .index-drawing { position: absolute; z-index: auto; top: 7vh; right: 0; width: 36%; height: min(72svh, 40rem); margin: 0; }
+  /* Clear of the cord, which leaves on the right. */
+  .figures { grid-template-columns: repeat(3, 1fr); column-gap: 3vw; width: 84%; }
+}
+
+/* ---------- how it comes undone ---------- */
+.process-in { padding-block: 5vh calc(7vw + 4vh); }
+.process { display: grid; grid-template-columns: 6.4rem 1fr; gap: 1rem; margin: 2.4rem 0 0 -0.75rem; }
+.process-steps { display: grid; grid-auto-rows: 1fr; }
+.process-steps > li { display: flex; flex-direction: column; justify-content: center; min-height: 10rem; }
+@media (min-width: 900px) {
+  .process { display: block; margin: 0; }
+  .process-drawing { aspect-ratio: 8 / 1.75; margin: 0.5vw -1vw 0; }
+  .process-steps { grid-template-columns: repeat(4, 1fr); }
+  .process-steps > li { justify-content: flex-start; min-height: 0; }
+}
+
+/* ---------- the letter, with the questions beside it ---------- */
+.scope-grid { display: grid; gap: 2rem 4rem; }
+@media (min-width: 900px) {
+  .scope-grid { grid-template: auto 1fr / 1fr 2fr; }
+  .scope-form { grid-area: 1 / 2 / span 2; }
+}
 
 /* ---------- questions ---------- */
 .faq summary { list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
+.faq summary { text-wrap: balance; }
 .faq summary::after { content: " +"; color: #d63a0c; }
 .faq[open] summary::after { content: " –"; }
 

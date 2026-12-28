@@ -16,8 +16,11 @@ facts is rejected and replaced by the template.
 - `src/lib/scope/` — `catalogue.ts` (fixed vocabulary), `spec.ts` (sanitise + derivation rules),
   `plan.ts` (decisions + estimate), `mock.ts` (offline extractor), `llm.ts` (Anthropic / OpenAI-compatible
   via fetch), `phrase.ts` (template + number guard), `pipeline.ts`, `markdown.ts`, `rate-limit.ts`.
-- `src/lib/cord/` — `curves.ts` (the drawings), `engine.ts` (WebGL2 and springs); `src/components/CordStage.tsx` drives it.
-- `src/data/` — **edit content here**: `products.ts` (stories, features, demo URLs), `scenes.ts` (drawing and colours per scene), `pricing.ts` (pricing table),
+- `src/lib/cord/` — `curves.ts` (the drawings), `engine.ts` (WebGL2 and springs), `decks.ts` (which drawing a deck shows).
+- `src/components/` — `CordStage` (the one canvas), `ProductStage` (deck of films inside the cord), `ClientIndex`
+  (one story open at a time), `Sections`.
+- `public/films/` — loops recorded from the live product sites, with posters. Re-record when a product's front changes.
+- `src/data/` — **edit content here**: `products.ts` (texts, film captions, demo URLs), `scenes.ts` (drawing and colours per scene, places on the page), `pricing.ts` (pricing table),
   `site.ts` (phone, email, links), `content.ts` (services, track record, FAQ…).
 - `tests/` — vitest unit tests + `fixtures/scope-evals.ts` (eval-style needs → capabilities/pattern).
 - `scripts/screenshots.mjs` — Playwright, drives the real site into `docs/screenshots/`.

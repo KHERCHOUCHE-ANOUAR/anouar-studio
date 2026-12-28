@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SCENES } from "@/data/scenes";
-import { cordBox, cordCurve, type CordName } from "@/lib/cord/curves";
+import { scene, SPOTS, type SceneId } from "@/data/scenes";
+import { cordBox, cordCurve, cordPane, type CordName } from "@/lib/cord/curves";
+import { DECKS } from "@/lib/cord/decks";
 import type { createCord as CreateCord } from "@/lib/cord/engine";
 
 const NODES = 900;
 const FLAT = "(max-width: 899px)";
 /** What the knot turns into when somebody pulls it. */
-const TURNS: CordName[] = ["clock", "paper", "book", "parcel", "horn"];
+const TURNS: CordName[] = ["clock", "paper", "book", "parcel", "flag"];
 const HOLD = 2600;
+const PRODUCTS_AT = SPOTS.findIndex((s) => s.id === "products");
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -21,6 +23,7 @@ const ease = (t: number) => {
 /**
  * One canvas behind all the text. The page scrolls; the cord re-ties itself from the drawing of the
  * chapter that leaves into the drawing of the one that arrives. It can be pushed and pulled anywhere.
+ * The product films show through the cord's own outline, wherever it is at that moment.
  */
 export function CordStage() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -53,12 +56,41 @@ export function CordStage() {
         if (!curves.has(key)) curves.set(key, cordCurve(name, NODES, flatQuery.matches));
         return curves.get(key)!;
       };
-      const looks = SCENES.map((s) => ({ a: rgb(s.a), b: rgb(s.b), ground: rgb(s.ground) }));
-      const spots = SCENES.map((s) => ({
-        scene: s,
-        anchor: document.querySelector<HTMLElement>(`[data-cord="${s.id}"]`)!,
-        part: document.querySelector<HTMLElement>(`[data-part="${s.id}"]`)!,
-      }));
+      const panes = new Map<string, readonly [number, number]>();
+      const pane = (name: CordName) => {
+        const key = `${name}${flatQuery.matches}`;
+        if (!panes.has(key)) panes.set(key, cordPane(name, NODES, flatQuery.matches) ?? [0, 0]);
+        return panes.get(key)!;
+      };
+      const looks = new Map<string, { a: number[]; b: number[]; ground: number[] }>();
+      const look = (id: SceneId) => {
+        if (!looks.has(id)) {
+          const s = scene(id);
+          looks.set(id, { a: rgb(s.a), b: rgb(s.b), ground: rgb(s.ground) });
+        }
+        return looks.get(id)!;
+      };
+      const films = document.querySelector<HTMLElement>("[data-films]");
+      const spots = SPOTS.map((s) => ({ ...s, part: document.getElementById(s.id)!, anchor: null as Element | null }));
+      type Spot = (typeof spots)[number];
+
+      /** What a place shows right now: one drawing, or a deck half-way between two. */
+      const read = (spot: Spot) => {
+        // The client drawing moves with the open story, so look it up again when it has.
+        if (!spot.anchor?.isConnected) spot.anchor = document.querySelector(`[data-cord="${spot.id}"]`);
+        const box = spot.anchor!.getBoundingClientRect();
+        const deck = DECKS[spot.id];
+        const from = scene(spot.scenes[deck?.from ?? 0]);
+        const to = scene(spot.scenes[deck?.to ?? 0]);
+        const t = deck?.t ?? 0;
+        const g = ease(t);
+        const [la, lb] = [look(from.id as SceneId), look(to.id as SceneId)];
+        const colour = (k: "a" | "b" | "ground") => la[k].map((v, c) => mix(v, lb[k][c], g));
+        const [sa, sb] = [scaleFor(from.cord, box), scaleFor(to.cord, box)];
+        return { box, from: from.cord, to: to.cord, t, sa, sb, radius: mix(from.radius * sa, to.radius * sb, g), a: colour("a"), b: colour("b"), ground: colour("ground") };
+      };
+      type Now = ReturnType<typeof read>;
+
       const target = new Float32Array(NODES * 3);
       let quality = Math.min(devicePixelRatio, innerWidth > 1500 ? 1.5 : 2);
       let W = 0;
@@ -83,8 +115,8 @@ export function CordStage() {
         canvas.height = Math.round(H * quality);
       };
 
-      /** Writes one chapter's drawing at its place on the screen into `out`. */
-      const place = (index: number, name: CordName, now: number, node: number, out: number[], box: DOMRect, scale: number, sway: number) => {
+      /** Writes one drawing at its place on the screen into `out`. */
+      const place = (name: CordName, now: number, node: number, out: number[], box: DOMRect, scale: number, sway: number) => {
         const c = curve(name);
         const x = c[node * 3];
         const y = c[node * 3 + 1];
@@ -102,6 +134,24 @@ export function CordStage() {
         return Math.min(box.width / bw, box.height / bh) / (H / 2);
       };
 
+      /** Cuts the films to the outline the cord makes at this moment. */
+      const see = (el: HTMLElement, s: Now | null, opacity: number) => {
+        el.style.opacity = s ? opacity.toFixed(3) : "0";
+        if (!s || opacity <= 0) return;
+        const g = ease(s.t);
+        const [a, b] = [pane(s.from), pane(s.to)];
+        const from = Math.round(mix(a[0], b[0], g));
+        const to = Math.round(mix(a[1], b[1], g));
+        const box = el.getBoundingClientRect();
+        let path = "";
+        for (let n = from; n <= to; n += 3) {
+          const x = cord.pos[n * 3] * (H / 2) + W / 2 - box.left;
+          const y = H / 2 - cord.pos[n * 3 + 1] * (H / 2) - box.top;
+          path += `${path ? "," : ""}${x.toFixed(1)}px ${y.toFixed(1)}px`;
+        }
+        el.style.clipPath = `polygon(${path})`;
+      };
+
       const tick = (now: number) => {
         frame = requestAnimationFrame(tick);
         const dt = Math.min(100, now - last);
@@ -113,48 +163,57 @@ export function CordStage() {
         let t = 0;
         for (; i < spots.length - 1; i++) {
           const edge = spots[i].part.getBoundingClientRect().bottom / H;
-          t = flat ? (0.82 - edge) / 0.52 : (0.98 - edge) / 0.9;
+          const s = spots[i];
+          const [from, end] = flat && "leaveFlat" in s ? s.leaveFlat : s.leave;
+          // At rest at the top of the page the knot is always tied, however tall the screen.
+          const start = i === 0 ? Math.min(from, s.part.offsetHeight / H - 0.02) : from;
+          t = (start - edge) / (start - end);
           if (t < 1) break;
         }
         t = i === spots.length - 1 ? 0 : Math.max(0, t);
         const j = Math.min(i + 1, spots.length - 1);
-        const from = spots[i];
-        const to = spots[j];
-        const hidden = (from.scene.cord === "away" && t < 0.02) || (from.scene.cord === "away" && to.scene.cord === "away");
-        if (hidden) {
+        const A = read(spots[i]);
+        const B = read(spots[j]);
+        if (A.from === "away" && t < 0.02) {
           if (!cleared) cord.clear();
           cleared = true;
           scrolled = scrollY;
           return;
         }
         cleared = false;
-
-        const boxA = from.anchor.getBoundingClientRect();
-        const boxB = to.anchor.getBoundingClientRect();
-        const scaleA = scaleFor(from.scene.cord, boxA);
-        const scaleB = scaleFor(to.scene.cord, boxB);
         const sway = Math.sin(now / 2300) * 0.16;
 
         // The knot opened by a pull: becomes something useful, then ties itself up again.
         const since = now - turnAt;
         const open = i === 0 && since < HOLD + 1400 ? ease(since / 700) * (1 - ease((since - HOLD) / 1300)) : 0;
         const turned = TURNS[Math.max(0, turnNo) % TURNS.length];
-        const scaleT = scaleFor(turned, boxA) * 0.92;
 
         const p = [0, 0, 0];
         const q = [0, 0, 0];
+        const r = [0, 0, 0];
+        /** One node of a place, in the middle of a deck change if there is one. */
+        const at = (s: Now, n: number, u: number, out: number[]) => {
+          // A drawing with a film in it holds still: the film would swim.
+          const calmer = s.from.endsWith("pane") ? 0.12 : 1;
+          const k = s.t > 0 ? ease(s.t * 1.4 - u * 0.4) : 0;
+          if (k < 1) place(s.from, now, n, out, s.box, s.sa, sway * calmer);
+          if (k <= 0) return;
+          place(s.to, now, n, r, s.box, s.sb, sway * calmer);
+          for (let c = 0; c < 3; c++) out[c] = k >= 1 ? r[c] : mix(out[c], r[c], k);
+          out[2] += Math.sin(Math.PI * k) * 0.1 * Math.sin(u * 40);
+        };
         for (let n = 0; n < NODES; n++) {
           const u = n / (NODES - 1);
           const k = ease(t * 1.55 - u * 0.55);
           if (k < 1) {
-            place(i, from.scene.cord, now, n, p, boxA, scaleA, sway);
+            at(A, n, u, p);
             if (open > 0) {
-              place(i, turned, now, n, q, boxA, scaleT, sway);
+              place(turned, now, n, q, A.box, scaleFor(turned, A.box) * 0.92, sway);
               const o = Math.max(0, Math.min(1, open));
               for (let c = 0; c < 3; c++) p[c] = mix(p[c], q[c], o);
             }
           }
-          if (k > 0) place(j, to.scene.cord, now, n, q, boxB, scaleB, sway);
+          if (k > 0) at(B, n, u, q);
           for (let c = 0; c < 3; c++) target[n * 3 + c] = k <= 0 ? p[c] : k >= 1 ? q[c] : mix(p[c], q[c], k);
           // A little lift half-way, so the strands pass over each other.
           target[n * 3 + 2] += Math.sin(Math.PI * k) * 0.12 * Math.sin(u * 40);
@@ -168,14 +227,9 @@ export function CordStage() {
         if (debt > 50) debt = 0;
 
         const g = ease(t);
-        const c3 = (k: "a" | "b" | "ground") => [0, 1, 2].map((c) => mix(looks[i][k][c], looks[j][k][c], g)) as [number, number, number];
-        const radius = (n: number, s: number) => spots[n].scene.radius * s;
-        cord.draw({
-          radius: from.scene.cord === "away" ? radius(j, scaleB) : to.scene.cord === "away" ? radius(i, scaleA) : mix(radius(i, scaleA), radius(j, scaleB), g),
-          a: c3("a"),
-          b: c3("b"),
-          ground: c3("ground"),
-        });
+        const colour = (k: "a" | "b" | "ground") => A[k].map((v, c) => mix(v, B[k][c], g)) as [number, number, number];
+        cord.draw({ radius: A.from === "away" ? B.radius : B.from === "away" ? A.radius : mix(A.radius, B.radius, g), a: colour("a"), b: colour("b"), ground: colour("ground") });
+        if (films) see(films, i === PRODUCTS_AT ? A : j === PRODUCTS_AT ? B : null, i === PRODUCTS_AT ? 1 - ease(t / 0.45) : ease((t - 0.62) / 0.38));
         if (!shown) {
           shown = true;
           root.dataset.cordOn = "";
@@ -203,6 +257,8 @@ export function CordStage() {
       };
       const down = (e: PointerEvent) => {
         world(e);
+        // On the product stage a finger turns the page of the deck; only a mouse is fine enough for both.
+        if (e.pointerType !== "mouse" && e.target instanceof Element && e.target.closest("[data-cord='products']")) return;
         if (busy(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
         const n = cord.nearest(cord.hand.x, cord.hand.y, reach(e));
         if (n < 0) return;
@@ -269,6 +325,7 @@ export function CordStage() {
         document.removeEventListener("pointerleave", leave);
         document.removeEventListener("visibilitychange", visible);
         canvas.removeEventListener("webglcontextlost", lost);
+        if (films) films.style.opacity = films.style.clipPath = "";
         for (const a of ["data-cord-on", "data-near", "data-held"]) root.removeAttribute(a);
         cord.clear();
       };

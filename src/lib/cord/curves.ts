@@ -4,9 +4,9 @@
  * Pure maths, no DOM: used by the WebGL cord and by scripts/cord-stills.mts.
  */
 export type Point = readonly [number, number, number?];
-export type CordName = "tangle" | "loose" | "clock" | "paper" | "book" | "parcel" | "horn" | "line" | "undone" | "handset" | "away" | "bubble" | "tag" | "bolt" | "lens" | "bell" | "envelope" | Lasso;
-/** A loop thrown around something: five hands, five loops. */
-export type Lasso = `lasso${0 | 1 | 2 | 3 | 4}`;
+export type CordName = "tangle" | "eight" | "clock" | "paper" | "book" | "parcel" | "flag" | "undone" | "handset" | "away" | "bubble" | "tag" | "bolt" | "lens" | "bell" | "envelope" | Pane;
+/** Outlines wide enough to look through: the product films play inside them. */
+export type Pane = "clock-pane" | "sheet-pane" | "book-pane" | "box-pane" | "flag-pane";
 
 interface Drawing {
   /** Width and height the drawing needs, in its own units. */
@@ -19,13 +19,15 @@ interface Drawing {
   tall: readonly [Point[], Point[]];
   /** Tails that leave through the sides (text sits below the drawing). */
   flat: readonly [Point[], Point[]];
+  /** First and last point of the closed outline inside `core`, for drawings something is shown through. */
+  pane?: readonly [number, number];
 }
 
 type P3 = [number, number, number];
 const p3 = (p: Point): P3 => [p[0], p[1], p[2] ?? 0];
 
-/** Catmull-Rom through the points, resampled to n points at equal distances. Returns xyz triples. */
-export function resample(points: Point[], n: number, detail = 24): Float32Array {
+/** Catmull-Rom through the points: `detail` steps per span, with the length travelled at each step. */
+function trace(points: Point[], detail: number) {
   const P = points.map(p3);
   const at = (i: number) => P[Math.max(0, Math.min(P.length - 1, i))];
   const d: P3[] = [];
@@ -43,6 +45,12 @@ export function resample(points: Point[], n: number, detail = 24): Float32Array 
   d.push(at(P.length));
   const len = [0];
   for (let i = 1; i < d.length; i++) len.push(len[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1], d[i][2] - d[i - 1][2]));
+  return { d, len };
+}
+
+/** The same curve as n points at equal distances. Returns xyz triples. */
+export function resample(points: Point[], n: number, detail = 24): Float32Array {
+  const { d, len } = trace(points, detail);
   const out = new Float32Array(n * 3);
   for (let i = 0, j = 0; i < n; i++) {
     const s = (len[len.length - 1] * i) / (n - 1);
@@ -119,56 +127,89 @@ const coil: Point[] = Array.from({ length: 73 }, (_, i) => {
   return [1.02 - t * 1.2 - 0.19 * Math.sin(a), -0.21 - 0.72 * Math.sin(t * 1.7) + 0.19 * Math.cos(a), 0.17 * Math.sin(a)] as const;
 });
 
-/** A point on the loop, at an angle in turns from the top, clockwise. `grow` 1 is the cord, less is inside it. */
-function lassoPoint(seed: number, turns: number, grow = 1): [number, number] {
-  const a = Math.PI / 2 - turns * 2 * Math.PI;
-  const soft = (v: number) => Math.sign(v) * Math.abs(v) ** 0.62;
-  const wobble = 1 + 0.035 * Math.sin(2 * a + seed * 1.7) + 0.03 * Math.sin(3 * a + seed * 2.3);
-  return [1.42 * soft(Math.cos(a)) * wobble * grow, 1.07 * soft(Math.sin(a)) * wobble * grow];
-}
+/** All five panes share one size, so the film behind them never moves. */
+const PANE_BOX = [3.1, 2.6] as const;
 
-/** The inside of a loop as an SVG path in a 0..1 box, to cut a picture to it. The box is LASSO_BOX. */
-export const LASSO_BOX = [3, 2.25] as const;
-export function lassoClip(seed: number): string {
-  const points = Array.from({ length: 90 }, (_, i) => {
-    const [x, y] = lassoPoint(seed, i / 90);
-    return `${(x / LASSO_BOX[0] + 0.5).toFixed(4)} ${(0.5 - y / LASSO_BOX[1]).toFixed(4)}`;
-  });
-  return `M${points.join("L")}Z`;
-}
-
-function lasso(seed: number): Drawing {
-  const from = -0.06;
-  const ring = Array.from({ length: 45 }, (_, i) => {
-    const t = i / 44;
-    const [x, y] = lassoPoint(seed, from + t * 1.13);
-    return [x, y, 0.02 + 0.2 * Math.max(0, t - 0.75) * 4 * 0.6] as const;
-  });
-  const [sx, sy] = lassoPoint(seed, from);
-  const [ex, ey] = lassoPoint(seed, from + 1.13);
-  return {
-    box: [3.15, 2.5],
-    core: ring,
-    tall: [[[sx - 0.9, 7, 0], [sx - 1.1, 3.4, 0], [sx - 0.75, sy + 0.55, 0], [sx - 0.3, sy + 0.12, 0]], [[ex + 0.3, ey + 0.02, 0.1], [ex + 0.7, ey + 0.5, 0.05], [ex + 0.6, 3, 0], [ex + 0.2, 7, 0]]],
-    flat: [[[-7, 1.3, 0], [-2.4, 1.5, 0], [sx - 0.4, sy + 0.1, 0]], [[ex + 0.4, ey, 0.1], [2.2, 1.2, 0], [7, 1.5, 0]]],
-  };
-}
+const PANES: Record<Pane, Drawing> = {
+  // An alarm clock: a bell, once round the face, the other bell.
+  "clock-pane": (() => {
+    const face = arc(1.16, 118, -238, 34, 0, 0.12).map(([x, y, z]) => [x * 1.04, y - 0.1, z] as const);
+    return {
+      box: PANE_BOX,
+      core: [
+        [-0.62, 1.34, 0.1], [-0.98, 1.24, 0.12], [-1.16, 0.98, 0.12], [-1.06, 0.78, 0.1], [-0.86, 0.8, 0.02],
+        ...face,
+        [-0.24, 1.13, 0.16], [0.1, 1.12, 0.18], [0.5, 1.12, 0.18], [0.78, 0.96, 0.18], [1.02, 0.8, 0.18], [1.2, 0.92, 0.18], [1.12, 1.2, 0.16], [0.86, 1.36, 0.12], [0.62, 1.3, 0.04], [0.7, 1.06, -0.08], [1.1, 0.72, -0.12],
+      ],
+      pane: [5, 38],
+      tall: [[[0.4, 7, 0], [0.3, 3, 0], [0.05, 1.8, 0.02]], [[1.42, 0.1, -0.12], [1.6, -0.5, -0.05], [2.1, -0.95, 0], [3.2, -1, 0], [7, -1.3, 0]]],
+      flat: [[[-7, 1.1, 0], [-2.4, 1.3, 0], [-1.5, 1.46, 0.05], [-0.95, 1.46, 0.08]], [[1.5, 0.5, -0.1], [2.4, 0.5, 0], [7, 0.7, 0]]],
+    };
+  })(),
+  // A sheet with its corner turned down.
+  "sheet-pane": {
+    box: PANE_BOX,
+    core: [
+      [0.92, 1.16, 0], [0.4, 1.13, 0], [-0.5, 1.15, 0], [-1.2, 1.13, 0], [-1.38, 0.98, 0], [-1.4, 0.4, 0], [-1.37, -0.4, 0], [-1.4, -1, 0], [-1.24, -1.16, 0], [-0.5, -1.13, 0], [0.5, -1.16, 0], [1.24, -1.13, 0], [1.4, -0.98, 0],
+      [1.38, -0.2, 0], [1.4, 0.44, 0.02], [1.32, 0.68, 0.05], [1.1, 0.94, 0.1], [0.86, 1.16, 0.16], [0.74, 1.12, 0.2], [0.78, 0.86, 0.22], [0.84, 0.62, 0.22], [1, 0.54, 0.22], [1.3, 0.58, 0.22], [1.56, 0.56, 0.16],
+    ],
+    pane: [0, 17],
+    tall: [[[0.5, 7, 0], [0.9, 3, 0], [1.3, 1.7, 0], [1.18, 1.3, -0.02]], [[1.72, 0.2, 0.06], [1.76, -0.5, 0], [2.2, -0.9, 0], [3.4, -0.9, 0], [7, -1.2, 0]]],
+    flat: [[[7, 1.5, 0], [2.6, 1.3, 0], [1.7, 1.24, 0], [1.3, 1.2, -0.02]], [[2, 0.7, 0.06], [3, 0.8, 0], [7, 0.7, 0]]],
+  },
+  // An open book, lying on its cover.
+  "book-pane": {
+    box: PANE_BOX,
+    core: [
+      [-1.5, -0.86, -0.1], [-1.4, -1.14, -0.12], [-0.8, -1.12, -0.12], [-0.2, -1.2, -0.12], [0, -1.27, -0.12], [0.2, -1.2, -0.12], [0.8, -1.12, -0.12], [1.36, -1.13, -0.1], [1.48, -0.94, -0.04],
+      [1.46, -0.6, 0], [1.44, 0.2, 0], [1.46, 0.86, 0], [1.34, 1.04, 0], [0.85, 1.14, 0], [0.3, 1.08, 0], [0, 0.9, 0], [-0.3, 1.08, 0], [-0.85, 1.14, 0], [-1.34, 1.04, 0], [-1.46, 0.86, 0.02], [-1.44, 0.2, 0.04], [-1.46, -0.6, 0.08], [-1.34, -0.84, 0.1],
+      [-0.85, -0.82, 0.1], [-0.3, -0.87, 0.1], [0, -1.02, 0.1], [0.3, -0.87, 0.1], [0.85, -0.82, 0.12], [1.3, -0.84, 0.14], [1.6, -0.76, 0.12],
+    ],
+    pane: [9, 28],
+    tall: [[[-0.6, 7, 0], [-1, 3.2, 0], [-1.75, 1.5, 0], [-1.72, 0.2, -0.05]], [[2.1, -0.9, 0.05], [3.2, -1.05, 0], [7, -1.2, 0]]],
+    flat: [[[-7, -1, 0], [-2.6, -0.8, 0], [-1.72, -0.6, -0.05]], [[2.1, -0.8, 0.05], [3.2, -0.7, 0], [7, -0.9, 0]]],
+  },
+  // A carton with both flaps open.
+  "box-pane": {
+    box: PANE_BOX,
+    core: [
+      [-0.86, 0.98, 0], [-1.04, 1.28, 0], [-1.2, 1.34, 0], [-1.52, 1.12, 0], [-1.62, 0.96, 0], [-1.5, 0.84, 0], [-1.3, 0.72, 0],
+      [-1.28, 0.3, 0], [-1.22, -0.5, 0], [-1.18, -1.02, 0], [-1.02, -1.17, 0], [-0.4, -1.18, 0], [0.4, -1.18, 0], [1.02, -1.17, 0], [1.18, -1.02, 0], [1.22, -0.5, 0], [1.28, 0.3, 0], [1.3, 0.72, 0.03], [1.14, 0.88, 0.06], [0.5, 0.87, 0.08], [-0.4, 0.88, 0.1], [-1.14, 0.86, 0.12], [-1.28, 0.68, 0.1],
+      [-1.2, 0.56, 0.02], [-0.9, 0.72, -0.1], [0, 0.8, -0.14], [0.7, 0.86, -0.14], [0.9, 1.02, -0.1], [1.04, 1.28, 0], [1.2, 1.34, 0], [1.52, 1.12, 0.02], [1.62, 0.96, 0.05], [1.5, 0.82, 0.1], [1.32, 0.6, 0.14], [1.42, 0.4, 0.14],
+    ],
+    pane: [7, 22],
+    tall: [[[-0.3, 7, 0], [-0.4, 3, 0], [-0.62, 1.7, 0], [-0.74, 1.1, -0.02]], [[1.56, 0.1, 0.04], [1.66, -0.5, 0], [2.2, -0.9, 0], [3.4, -0.95, 0], [7, -1.2, 0]]],
+    flat: [[[-0.2, 7, 0], [-0.3, 3, 0], [-0.5, 1.6, 0], [-0.68, 1.1, -0.02]], [[2, 0.36, 0.04], [3, 0.5, 0], [7, 0.4, 0]]],
+  },
+  // A flag in the wind; the pole is the cord coming down and going on.
+  "flag-pane": {
+    box: PANE_BOX,
+    core: [
+      [-1.42, 1.1, 0], [-1.44, 0.5, 0], [-1.4, -0.2, 0], [-1.42, -0.74, 0], [-1.3, -0.92, 0], [-0.9, -0.86, 0.02], [-0.4, -0.72, 0.04], [0.1, -0.84, 0.04], [0.6, -1.08, 0.02], [1.1, -1.12, 0], [1.42, -0.96, 0], [1.46, -0.7, 0], [1.38, -0.1, 0], [1.44, 0.5, 0], [1.4, 0.82, 0.02], [1.1, 0.88, 0.05], [0.6, 0.92, 0.08],
+      [0.1, 1.12, 0.1], [-0.4, 1.22, 0.12], [-0.9, 1.12, 0.14], [-1.34, 1, 0.16], [-1.56, 0.86, 0.14], [-1.64, 0.68, 0.06], [-1.52, 0.52, -0.06], [-1.4, 0.3, -0.14], [-1.56, 0, -0.14], [-1.58, -0.4, -0.14], [-1.52, -0.9, -0.14],
+    ],
+    pane: [0, 20],
+    tall: [[[-1.2, 7, 0], [-1.44, 3, 0], [-1.42, 1.7, 0]], [[-1.48, -1.5, -0.1], [-1.4, -3, 0], [-1.2, -7, 0]]],
+    flat: [[[-1.3, 7, 0], [-1.44, 3, 0], [-1.42, 1.7, 0]], [[-1.6, -1.2, -0.1], [-2.1, -1.36, 0], [-3.4, -1.3, 0], [-7, -1.4, 0]]],
+  },
+};
 
 const DRAWINGS: Record<CordName, Drawing> = {
-  lasso0: lasso(0), lasso1: lasso(1), lasso2: lasso(2), lasso3: lasso(3), lasso4: lasso(4),
+  ...PANES,
   tangle: {
     box: [3.2, 2.6],
     core: tangle,
     tall: [[[-7, 0.9, 0], [-4.6, 0.55, 0], [-2.9, -0.2, 0]], [[2.35, 0.08, 0.04], [3.2, -0.12, 0], [4.8, 0.35, 0], [7, 0.4, 0]]],
     flat: [[[-7, 0.6, 0], [-4, 0.45, 0], [-2.7, -0.2, 0]], [[2.35, 0.08, 0.04], [3.2, -0.05, 0], [4.8, 0.3, 0], [7, 0.4, 0]]],
   },
-  loose: {
-    box: [2.6, 2.6],
-    core: turn(loops(4, 0.62, 0.86)),
-    tall: [[[7, 1.9, 0], [3, 2.1, 0], [1, 2.35, 0], [-0.1, 2.3, 0]], [[-0.2, -2.4, 0], [0.4, -4, 0], [0, -7, 0]]],
-    flatCore: loops(3, 0.72, 1),
-    flatBox: [3.5, 2],
-    flat: [[[-7, 0.5, 0], [-4, 0.3, 0], [-2.6, 0, 0]], [[2.6, 0, 0], [4, 0.2, 0], [7, 0.1, 0]]],
+  // One loop above each service; on phones, one beside each.
+  eight: {
+    box: [10, 1.5],
+    core: loops(8, 0.6, 1.25).map(([x, y, z]) => [x, y - 0.6, z] as const),
+    tall: [[[-13, 0.6, 0], [-8, 0.1, 0], [-6.2, -0.5, 0]], [[6.2, -0.62, 0], [8, -0.3, 0], [13, 0.3, 0]]],
+    flatCore: turn(loops(8, 0.62, 2.5).map(([x, y, z]) => [x, y - 0.6, z] as const)),
+    flatBox: [1.5, 20],
+    flat: [[[5, 11.4, 0], [1.4, 11, 0], [-0.2, 10.6, 0]], [[-0.4, -10.6, 0], [0.6, -11.2, 0], [5, -11.6, 0]]],
   },
   clock: {
     box: [2.5, 2.5],
@@ -214,17 +255,7 @@ const DRAWINGS: Record<CordName, Drawing> = {
     tall: [[[-0.2, 7, 0], [-0.6, 3.4, 0], [-1.2, 1.7, 0], [-1.25, 0.8, 0]], [[1.55, 0.3, 0.1], [1.58, -0.2, 0], [1.25, -1.4, 0], [0.8, -3.2, 0], [0.6, -7, 0]]],
     flat: [[[-7, 0.8, 0], [-2.6, 0.95, 0], [-1.4, 0.72, 0]], [[1.9, 0.5, 0.1], [3, 0.3, 0], [7, 0.4, 0]]],
   },
-  horn: {
-    box: [2.9, 2.3],
-    core: [
-      [-1.2, -0.02, 0], [-1.14, 0.22, 0], [-0.95, 0.31, 0], [-0.55, 0.33, 0], [-0.1, 0.52, 0], [0.5, 0.88, 0], [0.7, 0.96, 0], [0.84, 0.88, 0.03], [0.88, 0.6, 0.04], [0.9, 0.1, 0.06], [0.87, -0.5, 0.06], [0.8, -0.76, 0.04], [0.65, -0.8, 0.02],
-      [0.45, -0.7, 0], [-0.1, -0.36, 0], [-0.55, -0.2, 0], [-0.95, -0.19, 0], [-1.1, -0.1, 0.04], [-1.02, 0.03, 0.1], [-0.7, 0.06, 0.13], [-0.55, 0.14, 0.14], [-0.52, 0.02, 0.14], [-0.54, -0.2, 0.14], [-0.51, -0.5, 0.1],
-      [-0.44, -0.92, 0.06], [-0.3, -1.05, 0.06], [-0.14, -0.96, 0.08], [-0.15, -0.6, 0.1], [-0.08, -0.32, 0.12], [0.2, -0.1, 0.14], [0.65, 0.05, 0.15], [1.02, 0.12, 0.14], [1.2, 0.3, 0.1], [1.16, 0.52, 0.06], [1.2, 0.66, 0.05],
-      [1.34, 0.62, 0.05], [1.4, 0.3, 0.05], [1.38, -0.2, 0.05], [1.46, -0.38, 0.05],
-    ],
-    tall: [[[-0.6, 7, 0], [-0.9, 3.4, 0], [-1.5, 1.6, 0], [-1.62, 0.2, 0], [-1.45, -0.28, 0]], [[1.6, -0.6, 0], [1.5, -1.3, 0], [1.1, -3, 0], [0.8, -7, 0]]],
-    flat: [[[-7, -1.1, 0], [-2.6, -1.2, 0], [-1.6, -0.75, 0]], [[1.65, -0.3, 0], [1.9, 0.4, 0], [3, 0.8, 0], [7, 0.6, 0]]],
-  },
+  flag: PANES["flag-pane"],
   bubble: {
     box: [2.8, 2.3],
     core: [
@@ -285,12 +316,6 @@ const DRAWINGS: Record<CordName, Drawing> = {
     tall: [[[-0.4, 7, 0], [-0.9, 3, 0], [-1.65, 1.5, 0], [-1.5, 0.98, 0]], [[1.68, 0.5, 0], [1.65, -0.5, 0], [1.2, -2.2, 0], [0.7, -7, 0]]],
     flat: [[[-7, 1, 0], [-2.8, 1.2, 0], [-1.55, 0.98, 0]], [[2, 0.66, 0], [3, 0.75, 0], [7, 0.7, 0]]],
   },
-  line: {
-    box: [1.2, 2.6],
-    core: [[0.1, 1.2, 0], [-0.22, 0.5, 0], [0.18, -0.4, 0], [-0.08, -1.2, 0]],
-    tall: [[[0.4, 7, 0], [-0.3, 4, 0], [0.24, 2.2, 0]], [[0.16, -2, 0], [-0.2, -3.4, 0], [0.2, -7, 0]]],
-    flat: [[[0.1, 16, 0], [0.3, 9, 0], [-0.1, 6, 0], [-0.3, 4, 0], [0.24, 2.2, 0]], [[0.16, -2, 0], [-0.2, -3.4, 0], [0.2, -6, 0], [-0.1, -9, 0], [0, -16, 0]]],
-  },
   undone: {
     box: [8, 1.7],
     core: undone,
@@ -331,4 +356,27 @@ export function cordCurve(name: CordName, n: number, flat: boolean): Float32Arra
 export function cordBox(name: CordName, flat: boolean): readonly [number, number] {
   const d = DRAWINGS[name];
   return (flat && d.flatBox) || d.box;
+}
+
+/** The nodes (of `n`) where the outline of a pane starts and ends. */
+export function cordPane(name: CordName, n: number, flat: boolean): readonly [number, number] | null {
+  const d = DRAWINGS[name];
+  if (!d.pane) return null;
+  const [a, b] = flat ? d.flat : d.tall;
+  const { len } = trace([...a, ...d.core, ...b], 24);
+  const node = (i: number) => Math.round((len[(a.length + i) * 24] / len[len.length - 1]) * (n - 1));
+  return [node(d.pane[0]), node(d.pane[1])];
+}
+
+/** How far the film reaches past the drawing's box, so a pulled cord still has film behind it. */
+export const FILM_BLEED = 1.14;
+
+/** A pane as a CSS polygon on the film, for when the cord does not move. */
+export function paneClip(name: Pane, flat: boolean): string {
+  const c = cordCurve(name, 400, flat);
+  const [from, to] = cordPane(name, 400, flat)!;
+  const [w, h] = PANE_BOX;
+  const points: string[] = [];
+  for (let i = from; i <= to; i += 3) points.push(`${(50 + (c[i * 3] / w / FILM_BLEED) * 100).toFixed(1)}% ${(50 - (c[i * 3 + 1] / h / FILM_BLEED) * 100).toFixed(1)}%`);
+  return `polygon(${points.join(",")})`;
 }

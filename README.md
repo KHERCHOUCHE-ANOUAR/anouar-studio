@@ -5,13 +5,13 @@
 **Bring me the knot.**
 
 The site of Anouar Kherchouche, Senior AI/ML Architect with a PhD in artificial intelligence. One braided cord runs through the
-whole page: it starts as a knot you can pull, draws each product as you scroll, loops around real
-close-ups of it in use, comes undone step by step, and ends as a telephone.
+whole page: it starts as a knot you can pull, ties the outline of each product while a film of the real
+site plays inside it, makes one loop per service, comes undone step by step, and ends as a telephone.
 
 Next.js 16 · raw WebGL2, no 3D library · Tailwind v4 · TypeScript · Vitest · Playwright · Vercel
 
 [![ci](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml/badge.svg)](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml)
-![tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
 ![evals](https://img.shields.io/badge/scope%20evals-8%2F8-brightgreen)
 ![license](https://img.shields.io/badge/code-MIT-blue)
 
@@ -19,14 +19,15 @@ Next.js 16 · raw WebGL2, no 3D library · Tailwind v4 · TypeScript · Vitest �
 
 ![First screen: a tangled white cord on blue](docs/screenshots/01-hero.jpg)
 
-| The cord draws a product | then frames it in use |
+| The cord ties a clock around Mawid | and a flag around Raya |
 | --- | --- |
-| ![Waraq](docs/screenshots/02-story.jpg) | ![Maarifa in use](docs/screenshots/03-in-use.jpg) |
-| **How we work** | **Contact** |
-| ![Process](docs/screenshots/05-process.jpg) | ![Contact](docs/screenshots/06-contact.jpg) |
+| ![Mawid on the stage](docs/screenshots/02-stage.jpg) | ![Raya on the stage](docs/screenshots/03-stage-raya.jpg) |
+| **Eight services, eight loops** | **Client work, one story open at a time** |
+| ![Services](docs/screenshots/04-services.jpg) | ![Client work](docs/screenshots/05-client-work.jpg) |
 
-More: [client work](docs/screenshots/04-client-work.jpg), [scoping tool](docs/screenshots/07-scope.jpg),
-[a finished plan](docs/screenshots/08-plan.jpg), [phone](docs/screenshots/09-mobile.jpg).
+More: [how we work](docs/screenshots/06-process.jpg), [scoping tool](docs/screenshots/07-scope.jpg),
+[a finished plan](docs/screenshots/08-plan.jpg), [contact](docs/screenshots/10-contact.jpg),
+[phone](docs/screenshots/09-mobile.jpg), [the stage on a phone](docs/screenshots/11-mobile-stage.jpg).
 
 ## The cord
 
@@ -37,10 +38,25 @@ More: [client work](docs/screenshots/04-client-work.jpg), [scoping tool](docs/sc
 - `src/components/CordStage.tsx`: one canvas between the page colours and the words. It ties the cord
   from the drawing of the scene that leaves into the one that arrives, lowers its resolution on slow
   graphics, and stops when the cord is out of sight or the tab is hidden.
-- `src/data/scenes.ts`: the drawing and the colours of each scene, in page order.
+- `src/data/scenes.ts`: the drawing and the colours of each scene, and the places on the page (`SPOTS`).
+  The products and the client stories are decks: several scenes in one place.
+- `src/lib/cord/decks.ts`: which scene each deck shows and how far along a change is. Plain values that
+  the components write and the cord reads on every frame, so a drag never waits for a render.
 - **Without WebGL, before it starts, or with reduced motion**, still drawings of the same curves show
   instead (`public/cord/*.svg`). After changing a curve or a colour, redraw them:
   `node --experimental-strip-types scripts/cord-stills.mts`.
+
+## The films
+
+Five loops of 7 to 9 seconds, recorded from the live product sites and played inside the cord. While
+the cord moves, `CordStage` cuts the film to its real outline on every frame, so pulling the cord
+bends the picture. Without WebGL the same outline is a fixed CSS clip.
+
+- `public/films/<slug>[-phone].{webm,mp4,webp}`: VP9 first, H.264 for the rest, and the first frame as
+  a poster. Phones get a closer crop. All are 1.19:1 (`PANE_BOX` in `curves.ts`).
+- Nothing loads until the stage is near. Only the film on stage plays, only while it is on screen, and
+  it can be paused. With reduced motion or data saving on, it waits for the visitor to press Play.
+- Names, arrows, arrow keys, a drag or a swipe change the product. `/#waraq` opens one directly.
 
 ## The scoping tool: the model reads, the code decides
 
@@ -71,7 +87,7 @@ need + optional chips (industry, data sources, languages, timeline, budget)
 
 | What | Where |
 | --- | --- |
-| Products, demo URLs, close-ups | `src/data/products.ts` + `public/in-use/` |
+| Products, demo URLs, film captions | `src/data/products.ts` + `public/films/` |
 | Drawings and colours per scene | `src/data/scenes.ts`, then redraw the stills |
 | Pricing table | `src/data/pricing.ts` |
 | Phone, email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
@@ -106,9 +122,9 @@ optional `STUDIO_LLM_BASE_URL` for any OpenAI-compatible endpoint.
 
 ## Quality
 
-- `tests/` — 43 vitest tests: catalogue sanitising, derivation rules, pattern rules, pricing maths,
+- `tests/` — 65 vitest tests: catalogue sanitising, derivation rules, pattern rules, pricing maths,
   budget / timeline fit, risk ordering, pipeline on mock / model / failing model, number guard,
-  rate limiter, Markdown export — plus **8 eval-style fixtures** (`tests/fixtures/scope-evals.ts`):
+  rate limiter, Markdown export, drawings and films (every pane closes, every file exists) — plus **8 eval-style fixtures** (`tests/fixtures/scope-evals.ts`):
   realistic needs → expected capabilities and architecture pattern.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, vitest, build, Playwright screenshots artifact,
   Docker build.

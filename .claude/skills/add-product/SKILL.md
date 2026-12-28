@@ -1,18 +1,20 @@
 ---
 name: add-product
-description: Add a product to the studio's product wall, or refresh its screenshot / demo URL. Use when a new product repo ships, when a product gets deployed, or when asked to "update the wall".
+description: Add a product to the studio's stage, or refresh its film / demo URL. Use when a new product ships, when a product's front end changes, or when asked to "update the products".
 ---
 
 # Add or refresh a product
 
-1. Edit `src/data/products.ts` only — one entry per product: `slug`, `name`, `meaning`, `category`,
-   `oneLiner` (≤ 160 chars, outcome first), 3 `highlights`, `demoUrl` (or `null`), `repoUrl`
-   (`https://github.com/KHERCHOUCHE-ANOUAR/<slug>`), `accent` (hex) and a `pastel` class.
-2. Screenshot: copy the product's best hero shot from `../<slug>/docs/screenshots/`, resized to
-   1600 px wide: `sips -Z 1600 <src>.png --out public/products/<slug>/01-hero.png` (macOS) or
-   ImageMagick `convert -resize 1600x`. Set `screenshot: "/products/<slug>/01-hero.png"`.
-   No screenshot yet → `screenshot: null` (a placeholder card renders).
-3. Never put client names, real customer data or secrets in a screenshot. Look at it first.
-4. Update the "6 open-source agentic products" stat in `src/components/Hero.tsx` if the count changed.
-5. Verify: `pnpm lint && pnpm build`, then `pnpm screenshots` with the site running on :3105 and look at
-   `docs/screenshots/02-products-wall.png`.
+1. Text: one entry in `src/data/products.ts`. Keep `body` under 45 words and claim only what the live site does.
+2. Drawing (new product only): a `*-pane` outline in `src/lib/cord/curves.ts` whose core closes on itself
+   (`pane` = first and last point of the outline), a scene in `src/data/scenes.ts`, and its id in the
+   `products` place of `SPOTS`, in the same order as `PRODUCTS`. Then
+   `node --experimental-strip-types scripts/cord-stills.mts`.
+3. Film: 7 to 9 s of one telling interaction on the live site, ending where it starts, no sound. Save
+   `public/films/<slug>.{webm,mp4,webp}` at 1120x940 and `<slug>-phone.*` at 720x604 (closer crop). The
+   poster is the first frame. The outline shows roughly the middle 80%: keep what matters there.
+   Under 2 MB each (tests check), and smaller is better.
+4. Invented data only: no client names, real customer data or secrets. Do not call a paid or
+   quota-limited model to record. Look at the film before committing it.
+5. Verify: `pnpm lint && pnpm typecheck && pnpm test --run && pnpm build`, then `pnpm screenshots` with the
+   site running on :3105 and look at `docs/screenshots/02-stage.jpg` and `11-mobile-stage.jpg`.

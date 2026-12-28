@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState, type ReactNode } from "react";
 import { BUDGET_BANDS, DATA_SOURCES, INDUSTRIES, LANGUAGES, TIMELINES } from "@/lib/scope/catalogue";
 import { MAX_NEED_CHARS, MIN_NEED_CHARS } from "@/lib/scope/spec";
 import type { Proposal, ScopeChips } from "@/lib/scope/types";
@@ -56,7 +56,8 @@ function Words({ label, options, selected, onToggle }: { label: string; options:
   );
 }
 
-export function ScopeTool() {
+/** The letter. `aside` sits under the introduction, beside it. */
+export function ScopeTool({ aside }: { aside?: ReactNode }) {
   const needId = useId();
   const result = useRef<HTMLDivElement>(null);
   const [need, setNeed] = useState("");
@@ -95,14 +96,14 @@ export function ScopeTool() {
 
   return (
     <>
-      <div className="grid gap-x-16 gap-y-8 desk:grid-cols-[1fr_2fr]">
-        <div>
+      <div className="scope-grid">
+        <div className="scope-intro">
           <h2 id="scope-title" className="title">Tell me about yours.</h2>
           <p className="mt-6 max-w-[24rem]">
             Fill in what you know. You get a first plan straight away: how I would build it, how long, the risks, and a price range from the table I quote from.
           </p>
         </div>
-        <form onSubmit={submit} aria-describedby="scope-help">
+        <form className="scope-form" onSubmit={submit} aria-describedby="scope-help">
           <label htmlFor={needId} className="case block">Dear Anouar, here is what keeps us busy:</label>
           <textarea
             id={needId}
@@ -149,6 +150,7 @@ export function ScopeTool() {
           </p>
           <p id="scope-help" className="soft mt-5 max-w-[34rem]">Nothing is stored or used for training. Please leave out anything confidential.</p>
         </form>
+        {aside && <div className="scope-aside">{aside}</div>}
       </div>
       <div ref={result} aria-live="polite" aria-busy={loading} className="scroll-mt-16">
         {proposal && <ProposalLetter proposal={proposal} />}
