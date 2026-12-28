@@ -63,7 +63,7 @@ export function ProductStage() {
     finish(next);
   }, [finish]);
 
-  // Films load when the stage is close and play only while it is on screen.
+  // Films load once the stage comes into view, never for the first screen, and play only while it is on screen.
   useEffect(() => {
     const el = stage.current!;
     const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,7 +71,7 @@ export function ProductStage() {
     const settle = () => setCalm(query.matches || saver);
     settle();
     query.addEventListener("change", settle);
-    const close = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "60% 0px" });
+    const close = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "-6% 0px" });
     const inside = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
     close.observe(el);
     inside.observe(el);

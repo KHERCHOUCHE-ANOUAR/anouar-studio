@@ -11,7 +11,7 @@ site plays inside it, makes one loop per service, comes undone step by step, and
 Next.js 16 · raw WebGL2, no 3D library · Tailwind v4 · TypeScript · Vitest · Playwright · Vercel
 
 [![ci](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml/badge.svg)](https://github.com/KHERCHOUCHE-ANOUAR/studio/actions/workflows/ci.yml)
-![tests](https://img.shields.io/badge/tests-TESTCOUNT%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
 ![evals](https://img.shields.io/badge/scope%20evals-8%2F8-brightgreen)
 ![license](https://img.shields.io/badge/code-MIT-blue)
 
@@ -122,7 +122,7 @@ optional `STUDIO_LLM_BASE_URL` for any OpenAI-compatible endpoint.
 
 ## Quality
 
-- `tests/` — TESTCOUNT vitest tests: catalogue sanitising, derivation rules, pattern rules, pricing maths,
+- `tests/` — 65 vitest tests: catalogue sanitising, derivation rules, pattern rules, pricing maths,
   budget / timeline fit, risk ordering, pipeline on mock / model / failing model, number guard,
   rate limiter, Markdown export, drawings and films (every pane closes, every file exists) — plus **8 eval-style fixtures** (`tests/fixtures/scope-evals.ts`):
   realistic needs → expected capabilities and architecture pattern.

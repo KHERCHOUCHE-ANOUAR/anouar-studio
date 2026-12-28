@@ -41,16 +41,17 @@ export const SCENES = [
  * The places on the page, in order. Most hold one scene. The products and the client stories hold a
  * deck: one scene at a time, and the cord re-ties itself when the reader picks another.
  * `leave`: how high the bottom edge of the chapter is (in screens) when the cord starts to go, and when it has gone.
+ * `leaveFlat`: the same on phones, where the first chapter is taller than the screen.
  */
 export const SPOTS = [
-  { id: "top", scenes: ["top"], leave: [0.98, 0.24] },
+  { id: "top", scenes: ["top"], leave: [0.98, 0.24], leaveFlat: [1.14, 0.5] },
   { id: "products", scenes: ["mawid", "waraq", "maarifa", "tasdiq", "raya"], leave: [0.72, 0.2] },
   { id: "services", scenes: ["services"], leave: [0.8, 0.16] },
   { id: "clients", scenes: ["case-documents", "case-records", "case-inspection", "case-testimony", "case-incidents", "case-inboxes"], leave: [0.9, 0.2] },
   { id: "process", scenes: ["process"], leave: [0.8, 0.2] },
   { id: "scope", scenes: ["scope"], leave: [0.98, 0.1] },
   { id: "contact", scenes: ["contact"], leave: [0, 0] },
-] as const satisfies readonly { id: string; scenes: readonly SceneId[]; leave: readonly [number, number] }[];
+] as const satisfies readonly { id: string; scenes: readonly SceneId[]; leave: readonly [number, number]; leaveFlat?: readonly [number, number] }[];
 
 export type SpotId = (typeof SPOTS)[number]["id"];
 export type SceneId = (typeof SCENES)[number]["id"];

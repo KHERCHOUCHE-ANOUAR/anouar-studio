@@ -163,7 +163,10 @@ export function CordStage() {
         let t = 0;
         for (; i < spots.length - 1; i++) {
           const edge = spots[i].part.getBoundingClientRect().bottom / H;
-          const [start, end] = spots[i].leave;
+          const s = spots[i];
+          const [from, end] = flat && "leaveFlat" in s ? s.leaveFlat : s.leave;
+          // At rest at the top of the page the knot is always tied, however tall the screen.
+          const start = i === 0 ? Math.min(from, s.part.offsetHeight / H - 0.02) : from;
           t = (start - edge) / (start - end);
           if (t < 1) break;
         }
