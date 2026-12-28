@@ -1,3 +1,6 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+# Only accept versions published at least 3 days ago (in minutes). Dependabot applies the same rule and
+# refuses to update a lockfile holding anything younger.
+minimumReleaseAge: 4320
