@@ -114,7 +114,13 @@ export const TRACK_RECORD: ShortCase[] = [
 export const CREDENTIALS = {
   degree: "PhD in artificial intelligence",
   years: "more than five years",
-  certifications: ["Azure AI Engineer (AI-102)", "Azure Data Scientist (DP-100)", "Azure Fundamentals (AZ-900)"],
+  certifications: [
+    "Azure AI Engineer (AI-102)",
+    "Azure Data Scientist (DP-100)",
+    "Azure Fundamentals (AZ-900)",
+    "Claude Certified Architect – Foundations (CCAR-F)",
+    "Microsoft AI Transformation Leader (AB-731)",
+  ],
   languages: ["French", "English", "Arabic"],
 };
 

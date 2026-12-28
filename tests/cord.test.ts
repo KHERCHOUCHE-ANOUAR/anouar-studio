@@ -64,6 +64,9 @@ describe("positioning", () => {
     expect(`${SITE.title} ${SITE.role} ${PRODUCTS.map((p) => p.headline).join(" ")}`).not.toMatch(/agent/i);
     expect(CREDENTIALS.degree).toContain("PhD");
   });
+  it("lists every certification with its exam code", () => {
+    expect(CREDENTIALS.certifications.map((c) => c.match(/\(([A-Z]+-[A-Z0-9]+)\)$/)?.[1])).toEqual(["AI-102", "DP-100", "AZ-900", "CCAR-F", "AB-731"]);
+  });
   it("says plainly what was a prototype, a contribution or never built", () => {
     const status = Object.fromEntries(CASES.map((c) => [c.id, c.status]));
     expect(status).toMatchObject({ "case-testimony": "prototype", "case-inspection": "independent check", "case-incidents": "benchmark and design, not built", "case-inboxes": "contributor", "case-records": "team project" });

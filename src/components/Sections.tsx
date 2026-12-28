@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { CREDENTIALS, FAQ, PROCESS, SERVICES, TRACK_RECORD } from "@/data/content";
 import { SITE } from "@/data/site";
 import { ClientIndex } from "./ClientIndex";
@@ -79,7 +80,14 @@ export function ClientWork() {
           ))}
         </ul>
         <p className="credentials">
-          {degree}, {years} of work, and certified as {certifications.join(", ")}. <span className="soft">At work in {languages.join(", ")}.</span>
+          {degree}, {years} of work, and certified as{" "}
+          {certifications.map((name, i) => {
+            const code = name.lastIndexOf("(");
+            const end = i < certifications.length - 1 ? ", " : ". ";
+            // The exam code stays in one piece: "AB-731" would otherwise break at its hyphen.
+            return <Fragment key={name}>{name.slice(0, code)}<span className="whitespace-nowrap">{name.slice(code)}</span>{end}</Fragment>;
+          })}
+          <span className="soft">At work in {languages.join(", ")}.</span>
         </p>
       </div>
     </Chapter>
