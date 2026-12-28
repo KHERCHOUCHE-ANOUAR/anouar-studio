@@ -226,6 +226,14 @@ export function CordStage() {
         for (let s = 0; debt >= 16 && s < 3; s++, debt -= 16.67) cord.step(target);
         if (debt > 50) debt = 0;
 
+        // Busy or modest graphics: give up some sharpness, never smoothness. Before drawing: a new size clears the canvas.
+        slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5);
+        if (slow > 24 && quality > 0.75) {
+          quality = Math.max(0.75, quality * 0.8);
+          slow = 0;
+          size();
+        }
+
         const g = ease(t);
         const colour = (k: "a" | "b" | "ground") => A[k].map((v, c) => mix(v, B[k][c], g)) as [number, number, number];
         cord.draw({ radius: A.from === "away" ? B.radius : B.from === "away" ? A.radius : mix(A.radius, B.radius, g), a: colour("a"), b: colour("b"), ground: colour("ground") });
@@ -234,14 +242,6 @@ export function CordStage() {
           shown = true;
           root.dataset.cordOn = "";
         }
-
-        // Busy or modest graphics: give up some sharpness, never smoothness.
-        slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (slow > 24 && quality > 0.75) {
-          quality = Math.max(0.75, quality * 0.8);
-          slow = 0;
-          size();
-        }
       };
 
       const world = (e: PointerEvent) => {
@@ -249,7 +249,7 @@ export function CordStage() {
         cord.hand.y = (H / 2 - e.clientY) / (H / 2);
       };
       const reach = (e: PointerEvent) => (e.pointerType === "mouse" ? 26 : 40) / (H / 2);
-      const busy = (e: Event) => e.target instanceof Element && e.target.closest("a,button,input,textarea,select,summary,label");
+      const busy = (e: Event) => e.target instanceof Element && e.target.closest("a:not(.film-link),button,input,textarea,select,summary,label");
       const move = (e: PointerEvent) => {
         world(e);
         if (cord.hand.held >= 0) pull = Math.max(pull, Math.hypot(cord.hand.x - grabX, cord.hand.y - grabY));

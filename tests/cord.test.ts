@@ -69,3 +69,10 @@ describe("positioning", () => {
     expect(status).toMatchObject({ "case-testimony": "prototype", "case-inspection": "independent check", "case-incidents": "benchmark and design, not built", "case-inboxes": "contributor", "case-records": "team project" });
   });
 });
+
+describe("live apps", () => {
+  it("gives every product its own secure link", () => {
+    for (const p of PRODUCTS) expect(new URL(p.demoUrl)).toMatchObject({ protocol: "https:", host: expect.stringMatching(new RegExp(`^${p.slug}-`)) });
+    expect(new Set(PRODUCTS.map((p) => p.demoUrl)).size).toBe(PRODUCTS.length);
+  });
+});
