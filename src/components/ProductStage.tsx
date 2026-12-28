@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { PRODUCTS } from "@/data/products";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { PRODUCTS, type Product } from "@/data/products";
 import { scene } from "@/data/scenes";
 import { paneClip, type Pane } from "@/lib/cord/curves";
 import { aimDeck, DECKS, runDeck } from "@/lib/cord/decks";
@@ -31,6 +31,7 @@ export function ProductStage() {
   const stop = useRef<() => void>(() => {});
   const way = useRef(1);
   const drag = useRef<{ id: number; x: number; y: number; dx: number; at: number; live: boolean } | null>(null);
+  const press = useRef({ x: 0, y: 0 });
   const plays = playing ?? !calm;
 
   /** Puts films and colour where the deck is: the films slide past, the cord changes shape around them. */
@@ -115,6 +116,7 @@ export function ProductStage() {
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !e.isPrimary) return;
+    press.current = { x: e.clientX, y: e.clientY };
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, at: e.timeStamp, live: false };
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -149,6 +151,11 @@ export function ProductStage() {
     else stop.current = runDeck(DECKS.products, 0, 700, paint);
   };
 
+  /** The film is a link too, but only for a press that stayed in place: a drag or a pull on the cord opens nothing. */
+  const onFilm = (e: MouseEvent) => {
+    if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) e.preventDefault();
+  };
+
   return (
     <Chapter id="products" labelledBy="products-title" bend={0} className="stage">
       <div ref={stage} data-text={looks[on].text === "#ffffff" ? "light" : "dark"} className="stage-in wrap" style={{ color: looks[on].text }}>
@@ -172,6 +179,8 @@ export function ProductStage() {
                       <source src={`/films/${p.slug}.mp4`} type="video/mp4" />
                     </video>
                   )}
+                  {/* For the pointer only: the named link beside the film is the one for keyboards and screen readers. */}
+                  <a href={p.demoUrl} target="_blank" rel="noreferrer" className="film-link" title={`Open ${p.name}`} aria-hidden tabIndex={-1} draggable={false} onClick={onFilm} />
                 </div>
               ))}
             </div>
@@ -187,11 +196,7 @@ export function ProductStage() {
                 <h3 className="title mt-3">{p.headline}</h3>
                 <p className="mt-5">{p.body}</p>
                 <p className="soft mt-4">{p.skills}.</p>
-                <p className="mt-5">
-                  <a href={p.demoUrl} target="_blank" rel="noreferrer" className="thread font-medium">
-                    Try {p.name} yourself<span className="sr-only"> (live demo, opens in a new tab)</span>
-                  </a>
-                </p>
+                <p className="stage-open-wide"><OpenApp product={p} /></p>
               </div>
             ))}
           </div>
@@ -204,6 +209,7 @@ export function ProductStage() {
           </p>
           <p className="stage-arrows">
             <button type="button" aria-label="Previous product" onClick={() => go(on - 1, -1)}><Arrow back /></button>
+            <span className="stage-open-tall"><OpenApp product={PRODUCTS[on]} /></span>
             <button type="button" aria-label="Next product" onClick={() => go(on + 1, 1)}><Arrow /></button>
           </p>
           <div role="tablist" aria-label="Products" className="stage-names" onKeyDown={onKey}>
@@ -216,6 +222,19 @@ export function ProductStage() {
         </div>
       </div>
     </Chapter>
+  );
+}
+
+/** The way into the live app: beside the film on wide screens, between the arrows on phones. */
+function OpenApp({ product }: { product: Product }) {
+  return (
+    <a href={product.demoUrl} target="_blank" rel="noreferrer" className="stage-open">
+      <span className="thread">Open {product.name}</span>
+      <svg aria-hidden viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 27C11 19 18 13 27 5M11 6C17 7 22 7 27 5C25 10 25 15 26 21" />
+      </svg>
+      <span className="sr-only"> (live app, opens in a new tab)</span>
+    </a>
   );
 }
 

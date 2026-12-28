@@ -249,7 +249,7 @@ export function CordStage() {
         cord.hand.y = (H / 2 - e.clientY) / (H / 2);
       };
       const reach = (e: PointerEvent) => (e.pointerType === "mouse" ? 26 : 40) / (H / 2);
-      const busy = (e: Event) => e.target instanceof Element && e.target.closest("a,button,input,textarea,select,summary,label");
+      const busy = (e: Event) => e.target instanceof Element && e.target.closest("a:not(.film-link),button,input,textarea,select,summary,label");
       const move = (e: PointerEvent) => {
         world(e);
         if (cord.hand.held >= 0) pull = Math.max(pull, Math.hypot(cord.hand.x - grabX, cord.hand.y - grabY));
