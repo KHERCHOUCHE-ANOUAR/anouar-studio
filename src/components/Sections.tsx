@@ -13,7 +13,6 @@ export function Hero() {
         <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
           <p className="font-medium">{SITE.owner}</p>
           <p className="flex flex-wrap gap-x-7 gap-y-1">
-            <a href={SITE.contact.tel} className="thread">{SITE.contact.phone}</a>
             <a href={SITE.contact.mailto} className="thread">{SITE.contact.email}</a>
           </p>
         </header>
@@ -138,12 +137,8 @@ export function Contact() {
     <Chapter id="contact" labelledBy="contact-title" bend={3}>
       <div className="wrap relative z-2 flex min-h-svh flex-col justify-end pt-24 pb-10">
         <Drawing spot="contact" className="contact-drawing" alt="The cord, shaped into a telephone" />
-        <h2 id="contact-title" className="title max-w-[14ch]">Call me. Or write, if it&apos;s late.</h2>
+        <h2 id="contact-title" className="title max-w-[14ch]">Write to me.</h2>
         <address className="mt-10 space-y-3 not-italic">
-          <p className="reach">
-            <a href={contact.tel} className="reach-link">{contact.phone}</a>
-            <CopyButton value={contact.phone} what="the phone number" className="copy-link" />
-          </p>
           <p className="reach">
             <a href={contact.mailto} className="reach-link reach-mail">{contact.email.split("@")[0]}<wbr />@gmail.com</a>
             <CopyButton value={contact.email} what="the email address" className="copy-link" />
@@ -152,7 +147,7 @@ export function Contact() {
         <footer className="mt-16 flex flex-wrap items-baseline gap-x-7 gap-y-2">
           <a href={links.linkedin} target="_blank" rel="noreferrer" className="thread">LinkedIn</a>
           <a href={links.github} target="_blank" rel="noreferrer" className="thread">GitHub</a>
-          <span>{SITE.owner}, {SITE.role}. Évry, France. Remote is fine.</span>
+          <span>{SITE.owner}, {SITE.role}. Remote is fine.</span>
         </footer>
       </div>
     </Chapter>

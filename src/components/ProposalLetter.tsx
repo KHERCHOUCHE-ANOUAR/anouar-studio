@@ -79,7 +79,6 @@ export function ProposalLetter({ proposal }: { proposal: Proposal }) {
           {plan.recommendations.map((r) => <p key={r}>{r}</p>)}
           <p className="mt-9 flex flex-wrap items-baseline gap-x-8 gap-y-4">
             <a href={proposalMailto(proposal, SITE.contact.email)} data-testid="mail-proposal" className="submit verb"><span className="thread">Email it to me</span></a>
-            <a href={SITE.contact.tel} className="thread">or call {SITE.contact.phone}</a>
           </p>
           <p className="mt-5 flex flex-wrap gap-x-7">
             <button type="button" onClick={copy} data-testid="copy-proposal" className="thread">{copied ? "Copied" : "Copy the plan"}</button>

@@ -33,7 +33,6 @@ const personJsonLd = {
   sameAs: [SITE.links.github, SITE.links.linkedin],
   knowsLanguage: ["fr", "en", "ar"],
   email: SITE.contact.mailto,
-  telephone: SITE.contact.phone,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -90,7 +90,7 @@ need + optional chips (industry, data sources, languages, timeline, budget)
 | Products, demo URLs, film captions | `src/data/products.ts` + `public/films/` |
 | Drawings and colours per scene | `src/data/scenes.ts`, then redraw the stills |
 | Pricing table | `src/data/pricing.ts` |
-| Phone, email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
+| Email, LinkedIn, GitHub, site URL | `src/data/site.ts` |
 | Range, client stories, certifications, process, FAQ | `src/data/content.ts` |
 
 Track record uses **sector descriptors only** — no client or employer names, by design.
