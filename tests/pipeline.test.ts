@@ -88,10 +88,10 @@ describe("guards and helpers", () => {
   });
   it("exports a complete Markdown proposal", async () => {
     const p = await runScope(NEED, { budget: "15-40k" }, llmConfig({}));
-    const md = proposalToMarkdown(p, { contact: { email: "me@mail.test", phone: "+33 1 00 00 00 00" } });
+    const md = proposalToMarkdown(p, { contact: { email: "me@mail.test" } });
     expect(md).toMatch(/^# Project proposal — Agentic RAG assistant/);
     for (const h of ["## Architecture components", "## Phased plan", "## Risks & mitigations", "## Estimate breakdown"]) expect(md).toContain(h);
-    expect(md).toContain("me@mail.test · +33 1 00 00 00 00");
+    expect(md).toContain("Discuss it: me@mail.test");
     const mail = new URL(proposalMailto(p, "me@mail.test"));
     expect(mail.protocol + mail.pathname).toBe("mailto:me@mail.test");
     expect(mail.searchParams.get("subject")).toContain(p.plan.pattern.name);

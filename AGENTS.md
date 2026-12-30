@@ -22,7 +22,7 @@ facts is rejected and replaced by the template.
 - Each product has an "Open <name>" link to its live app (`demoUrl`), and its film is the same link; a drag must never open it.
 - `public/films/` — loops recorded from the live product sites, with posters. Re-record when a product's front changes.
 - `src/data/` — **edit content here**: `products.ts` (texts, film captions, demo URLs), `scenes.ts` (drawing and colours per scene, places on the page), `pricing.ts` (pricing table),
-  `site.ts` (phone, email, links), `content.ts` (services, track record, FAQ…).
+  `site.ts` (email, links), `content.ts` (services, track record, FAQ…).
 - `tests/` — vitest unit tests + `fixtures/scope-evals.ts` (eval-style needs → capabilities/pattern).
 - `scripts/screenshots.mjs` — Playwright, drives the real site into `docs/screenshots/`.
 
@@ -34,8 +34,8 @@ facts is rejected and replaced by the template.
 ## Conventions
 - **No client or employer names anywhere** (code, file names, commits included). Sector descriptors only. Say what each
   story was (in production, prototype, design only) and credit the team. Examples shown with them are invented. Only real, reported numbers.
-- Contact is direct: the phone number and personal email in `site.ts`, shown at the owner's request. No other
-  personal details, no work email, no marketplace links.
+- Contact is direct: the personal email in `site.ts`, shown at the owner's request. No phone
+  number, no location, no other personal details, no work email, no marketplace links.
 - Provider via `STUDIO_LLM_PROVIDER` = `mock` (default) | `anthropic` | `openai`. The site, tests and
   CI must work with zero keys. Keys are server-only — never `NEXT_PUBLIC_*`.
 - Design: no boxes, cards, pills or grids of tiles. Separate with space, colour, scale and the cord. One font
